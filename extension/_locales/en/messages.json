@@ -1,0 +1,7 @@
+{
+  "name": { "message": "KDM by Kermi" },
+  "description": { "message": "Sends your downloads to KDM: faster parallel downloads, resume, torrents and video capture." },
+  "menuLink": { "message": "Download with KDM" },
+  "menuAll": { "message": "Download all links with KDM" },
+  "menuMedia": { "message": "Download this file with KDM" }
+}

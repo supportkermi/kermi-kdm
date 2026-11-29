@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root { color-scheme: dark; --bg: #10153f; --ink: #f2f4ff; --muted: #969ec8; --line: rgba(255,255,255,.1); --acc: #7a5cff; --good: #3ecf8e; --warn: #f5b83d; }
+body { margin: 0; width: 320px; background: var(--bg); color: var(--ink); font: 13px/1.45 "Segoe UI", "IBM Plex Sans Arabic", system-ui, sans-serif; }
+.wrap { padding: 12px; display: grid; gap: 10px; }
+.h { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 14px; }
+.st { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px; color: var(--muted); }
+.st i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: inline-block; }
+.st.on { color: var(--good); } .st.on i { background: var(--good); }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; }
+.row b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; text-align: start; }
+.row small { color: var(--muted); }
+button { border: 1px solid var(--line); background: rgba(255,255,255,.06); color: var(--ink); border-radius: 8px; padding: 5px 10px; font: 600 12px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+button.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.muted { color: var(--muted); font-size: 12px; }
+label { display: flex; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="h">KDM <span class="st" id="st"><i></i><span id="stt"></span></span></div>
+  <label><span id="capL"></span><input type="checkbox" id="cap"></label>
+  <div id="media"></div>
+  <div class="h" style="font-size:12px;font-weight:500"><span class="muted" id="hint"></span><button id="all"></button></div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-skin="midnight">
+<head>
+<meta charset="utf-8">
+<title>KDM widget</title>
+<style>
+:root { --f-b: "IBM Plex Sans Arabic", "Segoe UI", "Tahoma", sans-serif; --f-m: "Cascadia Mono", "Consolas", "Segoe UI", "Tahoma", sans-serif; }
+[data-skin="midnight"] { --bg: #10153f; --ink: #f2f4ff; --muted: #969ec8; --line: rgba(255,255,255,.1); --surf: rgba(255,255,255,.06); --acc: #7a5cff; --fill: linear-gradient(90deg,#7a5cff,#22d3ee); --track: rgba(255,255,255,.08); --good: #3ecf8e; --warn: #f5b83d; color-scheme: dark; }
+[data-skin="graphite"] { --bg: #1a1c21; --ink: #eceef2; --muted: #8a8f9b; --line: #2a2c33; --surf: #22242a; --acc: #4d8dff; --fill: #4d8dff; --track: #2a2c33; --good: #3ecf8e; --warn: #f0b440; color-scheme: dark; }
+[data-skin="daylight"] { --bg: #ffffff; --ink: #151933; --muted: #616887; --line: #e2e5ee; --surf: #f2f4f9; --acc: #5b47e0; --fill: linear-gradient(90deg,#5b47e0,#3d7bff); --track: #e7e9f2; --good: #12915a; --warn: #b07400; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.45 var(--f-b); border: 1px solid var(--line); border-radius: 0; overflow: hidden; -webkit-user-select: none; user-select: none; display: flex; flex-direction: column; padding: 14px; gap: 12px; }
+.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.mono { font-family: var(--f-m); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.wh { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.wh b { font: 600 24px var(--f-m); display: block; line-height: 1.1; }
+.wh small { color: var(--muted); font-size: 12px; }
+.list { flex: 1; display: grid; gap: 11px; align-content: start; overflow: auto; }
+.wi { display: grid; gap: 5px; }
+.wi .t { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+.wi .t b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.segs { display: flex; gap: 2px; height: 6px; }
+.segs span { flex: 1; border-radius: 2px; background: var(--track); overflow: hidden; }
+.segs span i { display: block; height: 100%; background: var(--fill); }
+.segs span.ok i { background: var(--good); }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--fill); }
+.bar.expired i { background: var(--warn); }
+.empty { color: var(--muted); text-align: center; padding: 18px 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); background: var(--surf); color: var(--ink); border-radius: 10px; padding: 7px 12px; font: 500 13px var(--f-b); cursor: pointer; }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); padding: 5px; }
+.wf { display: flex; gap: 6px; }
+.wf .btn { flex: 1; }
+.offer { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 8px; background: var(--surf); }
+.offer span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 12px; }
+.warn { color: var(--warn); }
+.btn.x { padding: 0 6px; font-size: 11px; line-height: 18px; }
+button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+<div class="wh"><div><b id="spd" class="mono">0.0 MB/s</b><small id="sub"></small></div><button class="btn ghost" id="pauseAll" aria-label="Pause all"><svg class="ic"><use href="#i-pause"/></svg></button></div>
+<div id="offer"></div>
+<div class="list" id="list"></div>
+<div class="wf"><button class="btn" id="paste"><svg class="ic"><use href="#i-plus"/></svg><span id="pasteL"></span></button><button class="btn pri" id="open"></button></div>
+<script>
+(function () {
+'use strict';
+const $ = (s) => document.querySelector(s);
+const post = (m) => { try { window.ipc.postMessage(JSON.stringify(m)); } catch (e) {} };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const L = { ar: { run: 'شغالين', exp: 'لينك مستني تجديد', paste: 'الصق لينك', open: 'فتح KDM', none: 'مافيش تحميل شغال دلوقتي', offer: 'لقيت لينك في الحافظة', dl: 'حمّل', ignore: 'تجاهل', renew: 'جدّد اللينك', cancel: 'إلغاء التحميل', sure: 'متأكد؟' },
+  en: { run: 'running', exp: 'link needs a refresh', paste: 'Paste link', open: 'Open KDM', none: 'Nothing is downloading', offer: 'Link found in the clipboard', dl: 'Download', ignore: 'Ignore', renew: 'Refresh link', cancel: 'Cancel download', sure: 'Sure?' } };
+let lang = 'ar';
+const t = (k) => L[lang][k];
+function labels() { $('#pasteL').textContent = t('paste'); $('#open').textContent = t('open'); }
+window.kdm = {
+  init(c) { lang = c.ui.lang === 'en' ? 'en' : 'ar'; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.documentElement.dataset.skin = c.ui.skin || 'midnight'; labels(); },
+  snap(s) {
+    $('#spd').textContent = ((s.totals.speed || 0) / 1e6).toFixed(1) + ' MB/s';
+    const act = s.items.filter((i) => ['running', 'probing', 'verifying', 'expired'].includes(i.st));
+    const exp = act.filter((i) => i.st === 'expired').length;
+    $('#sub').textContent = `${act.length - exp} ${t('run')}` + (exp ? ` · ${exp} ${t('exp')}` : '');
+    $('#list').innerHTML = act.length ? act.slice(0, 4).map((it) => {
+      const pct = it.size ? Math.min(100, it.done / it.size * 100) : 0;
+      const bar = it.cells && it.cells.length > 1 && !it.torrent ? `<div class="segs">${it.cells.map((c) => `<span class="${c >= 1 ? 'ok' : ''}"><i style="width:${c * 100}%"></i></span>`).join('')}</div>` : `<div class="bar ${it.st}"><i style="width:${pct}%"></i></div>`;
+      return `<div class="wi"><div class="t"><b class="ltr">${esc(it.name)}</b><span style="display:flex;gap:6px;align-items:center"><span class="mono ${it.st === 'expired' ? 'warn' : ''}">${it.st === 'expired' ? t('renew') : pct.toFixed(0) + '%'}</span><button class="btn ghost x" data-x="${it.id}" title="${t('cancel')}" aria-label="${t('cancel')}">✕</button></span></div>${bar}</div>`;
+    }).join('') : `<div class="empty">${t('none')}</div>`;
+  },
+  notice() {},
+  toast() {},
+  offer(url) {
+    $('#offer').innerHTML = `<div class="offer"><b>${t('offer')}</b><span class="ltr mono">${esc(url)}</span><div class="wf"><button class="btn pri" id="oy">${t('dl')}</button><button class="btn" id="on">${t('ignore')}</button></div></div>`;
+    $('#oy').onclick = () => { post({ t: 'add', text: url }); $('#offer').innerHTML = ''; };
+    $('#on').onclick = () => { $('#offer').innerHTML = ''; post({ t: 'hideWidget' }); };
+  },
+};
+// Cancel: first tap asks, second tap (within 3 s) cancels and deletes the partial file.
+let armed = null;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-x]'); if (!b) return;
+  const id = +b.dataset.x;
+  if (armed === id) { post({ t: 'remove', id, delete: true }); armed = null; return; }
+  armed = id; b.textContent = t('sure'); b.classList.add('warn');
+  setTimeout(() => { if (armed === id) armed = null; }, 3000);
+});
+$('#paste').onclick = () => post({ t: 'addFromClipboard' });
+$('#open').onclick = () => post({ t: 'showMain' });
+$('#pauseAll').onclick = () => post({ t: 'pauseAll' });
+labels();
+post({ t: 'init' });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,606 @@
+<title>KDM UI Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: page = header + skin picker + one clickable app prototype (sidebar pages) + tray widget/extension stage. The prototype scrolls sideways inside itself on phones. */
+:root {
+  color-scheme: dark;
+  --pg-bg: #06081c; --pg-ink: #eef0fb; --pg-muted: #9ba2c6; --pg-line: rgba(255,255,255,.10); --pg-acc: #8b74ff;
+  --f-b: "IBM Plex Sans Arabic", "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-l: "Inter", "IBM Plex Sans Arabic", "Segoe UI", sans-serif;
+  --f-m: "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body { background: var(--pg-bg); color: var(--pg-ink); font: 15px/1.6 var(--f-b);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; }
+.page { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+.page > header h1 { font: 700 clamp(24px, 3.6vw, 34px)/1.25 var(--f-b); margin: 0 0 6px; text-wrap: balance; }
+.page > header p { margin: 0; color: var(--pg-muted); max-width: 70ch; }
+.skins { display: flex; flex-wrap: wrap; gap: 10px; }
+.skin-btn { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border-radius: 14px; border: 1px solid var(--pg-line); background: rgba(255,255,255,.03); color: var(--pg-ink); cursor: pointer; font: 600 14px var(--f-b); text-align: start; }
+.skin-btn small { display: block; color: var(--pg-muted); font-weight: 500; font-size: 12px; }
+.skin-btn[aria-pressed="true"] { border-color: var(--pg-acc); background: rgba(139,116,255,.12); }
+.skin-btn:focus-visible { outline: 2px solid var(--pg-acc); outline-offset: 2px; }
+.sw { width: 34px; height: 34px; border-radius: 10px; flex: none; border: 1px solid rgba(255,255,255,.15); }
+.sw.m { background: radial-gradient(circle at 70% 20%, #7a5cff, transparent 60%), linear-gradient(135deg, #0b0f3b, #070a24); }
+.sw.g { background: linear-gradient(135deg, #1d1f24 50%, #4d8dff 50%); }
+.sw.d { background: linear-gradient(135deg, #ffffff 50%, #5b47e0 50%); }
+.hint { color: var(--pg-muted); font-size: 13px; margin: -12px 0 0; }
+.stage { overflow-x: auto; padding-bottom: 6px; }
+.map { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.map div { border: 1px solid var(--pg-line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+.map b { display: block; font-size: 13px; color: var(--pg-acc); }
+.map span { font-size: 13px; color: var(--pg-muted); }
+@media (max-width: 760px) { .map { grid-template-columns: 1fr 1fr; } }
+h2.sec { font: 700 20px var(--f-b); margin: 8px 0 -10px; }
+footer { color: var(--pg-muted); font-size: 14px; border-top: 1px solid var(--pg-line); padding-top: 18px; }
+footer b { color: var(--pg-ink); }
+
+/* ================= app skins ================= */
+.skinned[data-skin="midnight"] {
+  --bg: #080b26; --side: rgba(5,8,30,.72); --surf: rgba(255,255,255,.045); --surf2: rgba(255,255,255,.085); --line: rgba(255,255,255,.085);
+  --ink: #f2f4ff; --muted: #969ec8; --acc: #7a5cff; --acc2: #22d3ee; --onacc: #fff;
+  --fill: linear-gradient(90deg, #7a5cff, #22d3ee); --track: rgba(255,255,255,.07);
+  --good: #3ecf8e; --warn: #f5b83d; --bad: #ff6b81; --r: 14px; --r2: 10px;
+  --glow: radial-gradient(700px 420px at 92% -12%, rgba(122,92,255,.30), transparent 70%), radial-gradient(560px 420px at -4% 112%, rgba(61,123,255,.24), transparent 70%);
+  --shadow: 0 30px 80px rgba(0,0,0,.5); --pop: #10153f;
+}
+.skinned[data-skin="graphite"] {
+  --bg: #101114; --side: #0b0c0e; --surf: #16171b; --surf2: #1d1f24; --line: #25272d;
+  --ink: #eceef2; --muted: #8a8f9b; --acc: #4d8dff; --acc2: #4d8dff; --onacc: #fff;
+  --fill: #4d8dff; --track: #23252b;
+  --good: #3ecf8e; --warn: #f0b440; --bad: #f2647a; --r: 8px; --r2: 6px;
+  --glow: none; --shadow: 0 24px 60px rgba(0,0,0,.55); --pop: #1a1c21;
+}
+.skinned[data-skin="daylight"] {
+  color-scheme: light;
+  --bg: #f4f5fa; --side: #ffffff; --surf: #ffffff; --surf2: #eef0f7; --line: #e2e5ee;
+  --ink: #151933; --muted: #616887; --acc: #5b47e0; --acc2: #0a94b4; --onacc: #fff;
+  --fill: linear-gradient(90deg, #5b47e0, #3d7bff); --track: #e7e9f2;
+  --good: #12915a; --warn: #b07400; --bad: #d1364f; --r: 12px; --r2: 8px;
+  --glow: none; --shadow: 0 24px 60px rgba(8,12,40,.35); --pop: #ffffff;
+}
+
+.app { width: 1140px; height: 700px; display: grid; grid-template-rows: 34px 1fr 30px; border-radius: 14px; overflow: hidden;
+  background: var(--glow), var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); font: 14px/1.5 var(--f-b); }
+.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+.mono { font-family: var(--f-m); font-variant-numeric: tabular-nums; font-size: .92em; }
+.tb { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--side); }
+.tb .wc { display: flex; gap: 18px; direction: ltr; }
+.tb .wc i { width: 10px; height: 10px; border: 1.5px solid var(--muted); border-radius: 2px; display: inline-block; }
+.body { display: grid; grid-template-columns: 216px 1fr; min-height: 0; }
+.side { background: var(--side); border-inline-end: 1px solid var(--line); padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 18px; }
+.brand .lg { width: 32px; height: 32px; border-radius: 9px; background: var(--fill); display: grid; place-items: center; color: #fff; }
+.brand .lg .ic { width: 18px; height: 18px; stroke-width: 2.2; }
+.brand b { font: 700 16px var(--f-l); letter-spacing: .01em; display: block; line-height: 1.1; }
+.brand small { color: var(--muted); font-size: 11px; }
+.nav { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r2); color: var(--muted); font-weight: 500; cursor: pointer; border: 0; background: none; font: 500 14px var(--f-b); text-align: start; width: 100%; }
+.nav:hover { background: var(--surf); color: var(--ink); }
+.nav[aria-current="page"] { background: var(--surf2); color: var(--ink); font-weight: 600; }
+.nav[aria-current="page"] .ic { color: var(--acc); }
+.nav .ct { margin-inline-start: auto; font: 600 11px var(--f-m); color: var(--muted); background: var(--surf); border-radius: 6px; padding: 1px 7px; }
+.nav:focus-visible, .btn:focus-visible, .chip:focus-visible, .row:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.side .grow { flex: 1; }
+.side .sub { font-size: 11px; color: var(--muted); padding: 14px 10px 6px; letter-spacing: .03em; }
+.ext-state { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r2); margin-top: 6px; }
+.dotg { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+main.view { padding: 20px 24px; overflow: auto; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.vh { display: flex; align-items: center; gap: 12px; }
+.vh h3 { margin: 0; font: 700 20px var(--f-b); }
+.vh .sp { flex: 1; }
+.btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surf); color: var(--ink); border-radius: var(--r2); padding: 6px 12px; font: 500 13px var(--f-b); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--surf2); }
+.btn .ic { width: 16px; height: 16px; }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: var(--onacc); font-weight: 600; }
+.btn.ghost { background: none; border-color: transparent; color: var(--muted); padding: 5px 8px; }
+.btn.ghost:hover { color: var(--ink); background: var(--surf); }
+.card { background: var(--surf); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.card h4 { margin: 0 0 10px; font: 600 13px var(--f-b); color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.card h4 .sp { flex: 1; }
+.pill { font: 600 11px var(--f-b); border-radius: 999px; padding: 2px 9px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.s-run { color: var(--acc2); background: color-mix(in srgb, var(--acc2) 14%, transparent); }
+.s-tor { color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
+.s-done { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
+.s-exp { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.s-q { color: var(--muted); background: var(--surf2); }
+.s-sch { color: var(--muted); background: var(--surf2); }
+.segs { display: flex; gap: 2px; height: 7px; }
+.segs span { flex: 1; border-radius: 2px; background: var(--track); overflow: hidden; }
+.segs span i { display: block; height: 100%; background: var(--fill); transition: width .6s ease; }
+.segs span.ok i { background: var(--good); }
+.segs.exp span i { background: var(--warn); }
+.pieces { display: flex; gap: 1px; height: 7px; }
+.pieces span { flex: 1; background: var(--track); border-radius: 1px; }
+.pieces span.h { background: var(--acc); }
+.bar { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--fill); }
+.fi { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: none; background: var(--surf2); color: var(--muted); }
+.fi.video { color: #ff7a6b; background: color-mix(in srgb, #ff7a6b 14%, transparent); }
+.fi.audio { color: #e879f9; background: color-mix(in srgb, #e879f9 14%, transparent); }
+.fi.archive { color: #f5b83d; background: color-mix(in srgb, #f5b83d 14%, transparent); }
+.fi.disc, .fi.app { color: var(--acc2); background: color-mix(in srgb, var(--acc2) 14%, transparent); }
+.fi.doc { color: #60a5fa; background: color-mix(in srgb, #60a5fa 14%, transparent); }
+.fi .ic { width: 17px; height: 17px; }
+
+/* home */
+.home { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+.speed { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: end; }
+.speed .big { font: 600 44px/1 var(--f-m); letter-spacing: -.02em; }
+.speed .big small { font: 500 15px var(--f-l); color: var(--muted); margin-inline-start: 4px; }
+.speed .meta { color: var(--muted); font-size: 13px; margin-top: 8px; display: grid; gap: 2px; }
+.speed .meta b { color: var(--ink); font-weight: 600; }
+.speed svg { width: 100%; height: 96px; display: block; }
+.qa { display: grid; gap: 10px; }
+.qa .in { display: flex; gap: 8px; }
+.qa input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: var(--r2); padding: 9px 12px; font: 13px var(--f-l); direction: ltr; text-align: left; }
+.qa input::placeholder { color: var(--muted); text-align: right; }
+.qa input:focus { outline: 2px solid var(--acc); outline-offset: -1px; }
+.drop { border: 1.5px dashed var(--line); border-radius: var(--r2); padding: 12px; text-align: center; color: var(--muted); font-size: 12px; }
+.drop b { color: var(--ink); font-weight: 600; }
+.opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: none; color: var(--muted); border-radius: 999px; padding: 3px 11px; font: 500 12px var(--f-b); cursor: pointer; }
+.chip[aria-pressed="true"] { color: var(--ink); background: var(--surf2); border-color: transparent; }
+.active-list { display: grid; gap: 12px; }
+.act { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; }
+.act .t { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.act .t b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.act .t span { color: var(--muted); white-space: nowrap; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { display: grid; gap: 2px; }
+.stat small { color: var(--muted); font-size: 12px; }
+.stat b { font: 600 20px var(--f-m); }
+.disk { grid-column: 1 / -1; display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.disk .r { display: flex; justify-content: space-between; }
+.recent { display: grid; }
+.rf { display: grid; grid-template-columns: 34px minmax(0, 1fr) 90px 150px 92px auto; gap: 12px; align-items: center; padding: 8px 6px; border-radius: var(--r2); font-size: 13px; }
+.rf:hover { background: var(--surf2); }
+.rf + .rf { border-top: 1px solid var(--line); }
+.rf .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rf .n small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.rf .c { color: var(--muted); }
+.rf .acts { display: flex; gap: 2px; opacity: .55; }
+.rf:hover .acts { opacity: 1; }
+.badge { font-size: 10px; font-weight: 600; color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 40%, transparent); border-radius: 5px; padding: 0 5px; margin-inline-start: 6px; }
+
+/* downloads */
+.tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tools .sp { flex: 1; }
+.search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surf); border-radius: var(--r2); padding: 5px 10px; color: var(--muted); font-size: 13px; width: 220px; }
+.seg-tog { display: flex; border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
+.seg-tog button { background: none; border: 0; color: var(--muted); padding: 5px 9px; cursor: pointer; display: grid; place-items: center; }
+.seg-tog button[aria-pressed="true"] { background: var(--surf2); color: var(--ink); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.dl-split { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; flex: 1; }
+.tbl { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surf); }
+.th, .row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 82px 150px 92px 64px 104px; gap: 12px; align-items: center; padding: 0 12px; }
+.th { height: 34px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); letter-spacing: .02em; }
+.row { height: 46px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--line); background: none; border-inline: 0; border-top: 0; color: inherit; text-align: start; font-family: inherit; width: 100%; }
+.row:last-child { border-bottom: 0; }
+.row:hover { background: var(--surf2); }
+.row[aria-selected="true"] { background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 3px 0 0 var(--acc); }
+.row .fi { width: 28px; height: 28px; border-radius: 7px; }
+.row .n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .c { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-content: start; }
+.dcard { display: grid; gap: 9px; cursor: pointer; text-align: start; color: inherit; font-family: inherit; }
+.dcard[aria-selected="true"] { border-color: var(--acc); }
+.dcard .t { display: flex; gap: 10px; align-items: center; }
+.dcard .t b { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.dcard .m { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+.detail { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+.detail .dt { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.detail .dt b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmap { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+.cmap span { height: 26px; border-radius: 4px; background: var(--track); position: relative; overflow: hidden; }
+.cmap span i { position: absolute; inset: 0 auto 0 0; background: var(--fill); transition: width .6s ease; }
+.cmap span.ok i { background: var(--good); }
+.cmap.exp span i { background: var(--warn); }
+.cmap-l { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 12px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok-t { color: var(--good); }
+.warnbox { border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 9%, transparent); border-radius: var(--r2); padding: 10px 12px; font-size: 13px; display: grid; gap: 8px; margin-top: 12px; }
+.warnbox b { color: var(--warn); }
+.tfiles { display: grid; gap: 4px; font-size: 12px; }
+.tfiles label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.tfiles input { accent-color: var(--acc); margin: 0; }
+.tfiles span.n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tfiles .c { color: var(--muted); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.sw2 { width: 34px; height: 20px; border-radius: 10px; background: var(--track); position: relative; flex: none; border: 0; cursor: pointer; padding: 0; }
+.sw2::after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: .2s; }
+.sw2[aria-checked="true"] { background: var(--acc); }
+.sw2[aria-checked="true"]::after { background: #fff; inset-inline-start: 17px; }
+
+/* recent */
+.grp { font-size: 12px; color: var(--muted); margin: 4px 0 2px; font-weight: 600; }
+
+/* settings */
+.set { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.srow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; font-size: 13px; }
+.srow + .srow { border-top: 1px solid var(--line); }
+.srow small { display: block; color: var(--muted); font-size: 12px; }
+.srow input[type=range] { accent-color: var(--acc); width: 140px; }
+.val { font: 600 13px var(--f-m); min-width: 54px; text-align: end; }
+
+/* status bar */
+.status { display: flex; align-items: center; gap: 18px; padding: 0 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: var(--side); }
+.status span { display: inline-flex; align-items: center; gap: 6px; }
+.status .ic { width: 14px; height: 14px; }
+.status .sp { flex: 1; }
+
+/* desktop stage: widget + extension */
+.desk { width: 1140px; height: 440px; border-radius: 14px; position: relative; overflow: hidden; border: 1px solid var(--pg-line);
+  background: radial-gradient(500px 300px at 20% 30%, rgba(122,92,255,.25), transparent 70%), linear-gradient(135deg, #1f2448, #141833 50%, #2a2147); font: 14px/1.5 var(--f-b); }
+.desk .lbl { position: absolute; color: rgba(255,255,255,.55); font-size: 12px; }
+.browser { position: absolute; top: 28px; inset-inline-start: 28px; width: 560px; height: 330px; border-radius: 12px; background: #fff; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.45); color: #1a1d33; }
+.browser .bt { height: 36px; background: #eef0f6; display: flex; align-items: center; gap: 10px; padding: 0 12px; direction: ltr; font: 12px var(--f-l); color: #555c78; }
+.browser .url { flex: 1; background: #fff; border-radius: 8px; padding: 4px 10px; }
+.browser .kx { width: 22px; height: 22px; border-radius: 6px; background: var(--fill); display: grid; place-items: center; color: #fff; }
+.browser .kx .ic { width: 13px; height: 13px; stroke-width: 2.4; }
+.browser .content { padding: 16px; direction: ltr; font: 13px var(--f-l); color: #6a7090; }
+.browser .vid { height: 170px; border-radius: 10px; background: linear-gradient(135deg, #2a2f55, #181b35); display: grid; place-items: center; color: #fff; position: relative; }
+.browser .vid .kbtn { position: absolute; top: 10px; right: 10px; background: var(--acc); color: #fff; border-radius: 8px; padding: 4px 10px; font: 600 12px var(--f-b); display: flex; gap: 6px; align-items: center; direction: rtl; }
+.browser .vid .kbtn .ic { width: 14px; height: 14px; }
+.popup { position: absolute; top: 64px; inset-inline-start: 330px; width: 290px; border-radius: 12px; background: var(--pop); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 44px rgba(0,0,0,.45); padding: 12px; display: grid; gap: 8px; font-size: 12px; }
+.popup .ph { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+.popup .ph small { color: var(--good); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.popup .pr { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: var(--r2); padding: 7px 9px; }
+.popup .pr b { font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.popup .pr small { color: var(--muted); }
+.popup .pf { display: flex; justify-content: space-between; color: var(--muted); }
+.widget { position: absolute; bottom: 54px; inset-inline-end: 20px; width: 340px; border-radius: 16px; background: var(--pop); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 20px 50px rgba(0,0,0,.5); padding: 14px; display: grid; gap: 11px; }
+.widget .wh { display: flex; justify-content: space-between; align-items: center; }
+.widget .wh b { font: 600 24px var(--f-m); display: block; line-height: 1.1; }
+.widget .wh small { color: var(--muted); font-size: 12px; }
+.widget .wi { display: grid; gap: 5px; font-size: 12px; }
+.widget .wi .t { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+.widget .wi .t b { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.widget .wf { display: flex; gap: 6px; }
+.widget .wf .btn { flex: 1; justify-content: center; }
+.taskbar { position: absolute; inset: auto 0 0 0; height: 42px; background: rgba(12,14,32,.9); display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 16px; color: #aab0cc; font-size: 12px; direction: ltr; }
+.taskbar .tray { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.08); padding: 4px 10px; border-radius: 8px; color: #fff; }
+.taskbar .tray .ic { width: 14px; height: 14px; color: #22d3ee; }
+@media (prefers-reduced-motion: reduce) { .segs span i, .cmap span i { transition: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V8M7 13l5-5 5 5M4 4h16"/></symbol>
+  <symbol id="i-mag" viewBox="0 0 24 24"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3zM6 7h4M14 7h4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="15" cy="6" r="2.2"/><circle cx="8" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8h18v12H3zM2 4h20v4H2zM10 12h4"/></symbol>
+  <symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+</svg>
+
+<div class="page" dir="rtl" lang="ar">
+  <header>
+    <h1>KDM: كل المميزات في تطبيق واحد</h1>
+    <p>ده نموذج تقدر تدوس فيه: تتنقل بين الصفحات من القايمة الجانبية، وتختار أي تحميل عشان تشوف تفاصيله. كمان تقدر تبدّل بين الجدول والكروت. وتحت فيه 3 أشكال، والنموذج كله بيتغير على الشكل اللي تختاره.</p>
+  </header>
+
+  <div class="skins" role="group" aria-label="الشكل">
+    <button class="skin-btn" type="button" data-skin="midnight" aria-pressed="true"><span class="sw m"></span><span>1 · Midnight<small>Kermi الغامق، بلمسة بنفسجي وسماوي</small></span></button>
+    <button class="skin-btn" type="button" data-skin="graphite" aria-pressed="false"><span class="sw g"></span><span>2 · Graphite<small>رمادي احترافي هادي، ولون واحد بس</small></span></button>
+    <button class="skin-btn" type="button" data-skin="daylight" aria-pressed="false"><span class="sw d"></span><span>3 · Daylight<small>فاتح ونضيف للشغل بالنهار</small></span></button>
+  </div>
+  <p class="hint">الشكل اللي تختاره هيكون الأساسي، والاتنين التانيين ممكن يفضلوا موجودين كثيمات في الإعدادات.</p>
+
+  <div class="stage"><div class="app skinned" id="app" data-skin="midnight">
+    <div class="tb"><span>KDM</span><span class="wc"><i></i><i></i><i></i></span></div>
+    <div class="body">
+      <aside class="side">
+        <div class="brand"><span class="lg"><svg class="ic"><use href="#i-dl"/></svg></span><div><b>KDM</b><small>Kermi Download Manager</small></div></div>
+        <button class="nav" data-page="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
+        <button class="nav" data-page="downloads"><svg class="ic"><use href="#i-dl"/></svg>التحميلات<span class="ct" id="ct-all">6</span></button>
+        <button class="nav" data-page="torrents"><svg class="ic"><use href="#i-mag"/></svg>التورنت<span class="ct">1</span></button>
+        <button class="nav" data-page="recent"><svg class="ic"><use href="#i-clock"/></svg>الملفات الأخيرة</button>
+        <button class="nav" data-page="schedule"><svg class="ic"><use href="#i-cal"/></svg>الجدولة<span class="ct">1</span></button>
+        <div class="sub">الفئات</div>
+        <button class="nav" data-page="downloads" data-filter="video"><svg class="ic"><use href="#i-film"/></svg>فيديو</button>
+        <button class="nav" data-page="downloads" data-filter="app"><svg class="ic"><use href="#i-app"/></svg>برامج</button>
+        <button class="nav" data-page="downloads" data-filter="archive"><svg class="ic"><use href="#i-box"/></svg>مضغوط</button>
+        <div class="grow"></div>
+        <button class="nav" data-page="settings"><svg class="ic"><use href="#i-set"/></svg>الإعدادات</button>
+        <div class="ext-state"><span class="dotg"></span>إكستنشن Edge متصل</div>
+      </aside>
+      <main class="view" id="view"></main>
+    </div>
+    <div class="status">
+      <span><svg class="ic"><use href="#i-dl"/></svg><b class="mono" data-live="total">17.6 MB/s</b></span>
+      <span><svg class="ic"><use href="#i-up"/></svg><span class="mono">0.4 MB/s</span></span>
+      <span>3 شغالين · 1 في الطابور</span>
+      <span class="sp"></span>
+      <span><svg class="ic"><use href="#i-bolt"/></svg>وضع الألعاب: تلقائي</span>
+      <span>D:\ فاضل 312 GB</span>
+    </div>
+  </div></div>
+
+  <div class="map">
+    <div><b>من A</b><span>شكل Kermi، وشريط متقسم لخانات، كل خانة اتصال</span></div>
+    <div><b>من B</b><span>جدول بأعمدة، ولوحة تفاصيل، وخريطة الاتصالات، وفلاتر</span></div>
+    <div><b>من C</b><span>رقم السرعة الحي والرسم البياني في الرئيسية</span></div>
+    <div><b>من D</b><span>الويدجت، والإضافة السريعة، والسحب والإفلات، وإكستنشن الفيديو</span></div>
+  </div>
+
+  <h2 class="sec">بره التطبيق: الويدجت والإكستنشن</h2>
+  <div class="stage"><div class="desk skinned" id="desk" data-skin="midnight">
+    <span class="lbl" style="top:8px;inset-inline-start:30px">المتصفح</span>
+    <div class="browser">
+      <div class="bt"><span class="url">learn.example.edu/course/lecture-1</span><span class="kx"><svg class="ic"><use href="#i-dl"/></svg></span></div>
+      <div class="content"><div class="vid"><span class="kbtn"><svg class="ic"><use href="#i-dl"/></svg>حمّل بـ KDM</span>▶ Lecture 1: Networks</div><p>Course materials · Week 1</p></div>
+    </div>
+    <div class="popup">
+      <div class="ph">KDM <small><span class="dotg"></span>متصل</small></div>
+      <div class="pr"><div><b class="ltr">lecture-1.mp4</b><small>1080p · 412 MB</small></div><button class="btn pri" type="button">حمّل</button></div>
+      <div class="pr"><div><b class="ltr">lecture-1.mp4</b><small>720p · 198 MB</small></div><button class="btn" type="button">حمّل</button></div>
+      <div class="pr"><div><b class="ltr">slides-week1.pdf</b><small>PDF · 6.4 MB</small></div><button class="btn" type="button">حمّل</button></div>
+      <div class="pf"><span>كل اللينكات في الصفحة (14)</span><span>Alt + كليك = تحميل عادي</span></div>
+    </div>
+    <div class="widget">
+      <div class="wh"><div><b data-live="total">17.6 MB/s</b><small>3 شغالين · لينك واحد مستني تجديد</small></div><button class="btn ghost" type="button" aria-label="إيقاف الكل"><svg class="ic"><use href="#i-pause"/></svg></button></div>
+      <div id="w-items"></div>
+      <div class="wf"><button class="btn" type="button"><svg class="ic"><use href="#i-plus"/></svg>الصق لينك</button><button class="btn pri" type="button">فتح KDM</button></div>
+    </div>
+    <div class="taskbar"><span class="tray"><svg class="ic"><use href="#i-dl"/></svg><span class="mono" data-live="total">17.6 MB/s</span></span><span>10:42</span></div>
+  </div></div>
+
+  <footer>اختار الشكل: <b>1 أو 2 أو 3</b>. ولو فيه حاجة عاوز تشيلها أو تزوّدها في أي صفحة قولّي قبل ما أبدأ. ملحوظة: الواجهة الحقيقية هتكون عربي وإنجليزي وتتبدل بضغطة.</footer>
+</div>
+
+<script>
+(function () {
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const GB = 1e9, MB = 1e6;
+  const fmt = b => b >= GB ? (b / GB).toFixed(b >= 10 * GB ? 0 : 1) + ' GB' : (b / MB).toFixed(b >= 100 * MB ? 0 : 1) + ' MB';
+  const icon = t => ({ video: 'film', audio: 'music', archive: 'box', disc: 'disc', app: 'app', doc: 'doc' }[t]);
+  const svg = n => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  const mkSegs = (n, p) => Array.from({ length: n }, () => { let w = Math.max(.04, Math.min(1, p + (rnd() - .5) * .6)); if (rnd() < p / 2.6) w = 1; return w; });
+
+  const D = [
+    { id: 1, name: 'ubuntu-24.04-desktop-amd64.iso', t: 'disc', size: 5.8 * GB, st: 'run', speed: 11.4, conns: 16, host: 'releases.ubuntu.com', cat: 'برامج', path: 'D:\\Downloads\\Programs', etag: '"5bd4e8-62a1f"', sum: 'SHA-256 من صفحة الموقع', started: 'النهارده 10:31' },
+    { id: 2, name: 'Big Buck Bunny 4K (open movie).mkv', t: 'video', size: 2.1 * GB, st: 'tor', speed: 5.8, peers: 48, seeds: 31, ratio: 0.12, cat: 'فيديو', path: 'D:\\Downloads\\Videos', started: 'النهارده 10:12',
+      files: [['Big Buck Bunny 4K.mkv', 2.0 * GB, true], ['Subtitles/ar.srt', 0.05 * MB, true], ['Subtitles/en.srt', 0.05 * MB, true], ['Extras/making-of.mp4', 0.1 * GB, false]] },
+    { id: 3, name: 'Figma-Setup-x64.exe', t: 'app', size: 0.29 * GB, st: 'run', speed: 0.4, conns: 4, host: 'desktop.figma.com', cat: 'برامج', path: 'D:\\Downloads\\Programs', etag: 'none', sum: '—', started: 'النهارده 10:40', note: 'السيرفر بيسمح بـ 4 اتصالات بس' },
+    { id: 4, name: 'project-assets.7z', t: 'archive', size: 1.2 * GB, st: 'exp', speed: 0, conns: 16, host: 'drive.usercontent.google.com', cat: 'مضغوط', path: 'D:\\Downloads\\Compressed', etag: '"a91f0c"', sum: '—', started: 'النهارده 09:55' },
+    { id: 5, name: 'podcast-ep-112.mp3', t: 'audio', size: 98 * MB, st: 'q', speed: 0, conns: 16, host: 'cdn.podcasts.example', cat: 'صوت', path: 'D:\\Downloads\\Music', started: '—' },
+    { id: 6, name: 'windows-sdk-26100.iso', t: 'disc', size: 1.4 * GB, st: 'sch', speed: 0, conns: 16, host: 'go.microsoft.com', cat: 'برامج', path: 'D:\\Downloads\\Programs', started: 'يبدأ 2:00 ص' },
+    { id: 7, name: 'Blender-4.3-windows-x64.zip', t: 'archive', size: 0.382 * GB, st: 'done', speed: 0, conns: 16, host: 'download.blender.org', cat: 'مضغوط', path: 'D:\\Downloads\\Compressed', etag: '"77b1"', sum: 'SHA-256 مطابق', started: 'النهارده 09:20' },
+  ];
+  const P = { 1: .62, 2: .34, 3: .48, 4: .71, 5: 0, 6: 0, 7: 1 };
+  D.forEach(d => { d.segs = d.st === 'tor' ? Array.from({ length: 64 }, () => rnd() < .34) : mkSegs(d.conns || 16, P[d.id]); if (d.st === 'q' || d.st === 'sch') d.segs = d.segs.map(() => 0); if (d.st === 'done') d.segs = d.segs.map(() => 1); });
+  const prog = d => d.st === 'tor' ? d.segs.filter(Boolean).length / d.segs.length : d.segs.reduce((a, b) => a + b, 0) / d.segs.length;
+  const eta = d => { if (!d.speed) return '—'; const s = (1 - prog(d)) * d.size / (d.speed * MB); const m = Math.floor(s / 60); return m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + ' س' : m + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  const SL = { run: ['s-run', 'شغّال'], tor: ['s-tor', 'تورنت'], exp: ['s-exp', 'اللينك انتهى'], q: ['s-q', 'في الطابور'], sch: ['s-sch', 'مجدول'], done: ['s-done', 'خلص'] };
+  const pill = d => `<span class="pill ${SL[d.st][0]}">${SL[d.st][1]}</span>`;
+  const R = [
+    ['Blender-4.3-windows-x64', 'archive', 382 * MB, 'Compressed', 'النهارده', '09:41', 'اتفك ضغطه'],
+    ['report-Q3-2026.pdf', 'doc', 4.2 * MB, 'Documents', 'النهارده', '09:12', ''],
+    ['lecture-0-intro.mp4', 'video', 386 * MB, 'Videos', 'النهارده', '08:30', ''],
+    ['VSCodeUserSetup-x64-1.96.exe', 'app', 98 * MB, 'Programs', 'امبارح', '22:05', ''],
+    ['IMG_4021-4088.zip', 'archive', 1.6 * GB, 'Compressed', 'امبارح', '19:47', 'اتفك ضغطه'],
+    ['quran-recitation-full.mp3', 'audio', 612 * MB, 'Music', 'امبارح', '15:10', ''],
+    ['fonts-cairo-ibmplex.zip', 'archive', 12 * MB, 'Compressed', 'الأسبوع ده', 'الاتنين', ''],
+    ['android-studio-2025.2.exe', 'app', 1.3 * GB, 'Programs', 'الأسبوع ده', 'الأحد', ''],
+  ];
+  const S = { page: 'home', sel: 1, view: 'table', filter: 'all', skin: 'midnight', sw: { seq: true, extract: true, clip: true, game: true, shut: false, verify: true }, conns: 16, active: 3 };
+  const hist = Array.from({ length: 60 }, (_, i) => 12 + Math.sin(i / 5) * 2 + rnd() * 3);
+
+  const segsHTML = d => d.st === 'tor'
+    ? `<div class="pieces" data-seg="${d.id}">${d.segs.map(h => `<span class="${h ? 'h' : ''}"></span>`).join('')}</div>`
+    : `<div class="segs ${d.st === 'exp' ? 'exp' : ''}" data-seg="${d.id}">${d.segs.map(w => `<span class="${w >= 1 ? 'ok' : ''}"><i style="width:${w * 100}%"></i></span>`).join('')}</div>`;
+
+  function home() {
+    const act = D.filter(d => ['run', 'tor', 'exp'].includes(d.st));
+    return `
+    <div class="vh"><h3>الرئيسية</h3><span class="sp"></span><button class="btn" data-go="downloads">كل التحميلات</button><button class="btn pri" type="button">${svg('plus')}تحميل جديد</button></div>
+    <div class="home">
+      <div class="card"><h4>السرعة دلوقتي<span class="sp"></span><span class="mono" style="font-weight:500">آخر 60 ثانية</span></h4>
+        <div class="speed"><div><div class="big"><span data-live="num">17.6</span><small>MB/s</small></div>
+          <div class="meta"><span>مستخدم <b>96%</b> من سرعة خطّك (150 Mbps)</span><span><b data-live="conns">36</b> اتصال شغال على 3 تحميلات</span></div></div>
+          <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-label="رسم السرعة"><g stroke="var(--line)"><line x1="0" y1="24" x2="400" y2="24"/><line x1="0" y1="48" x2="400" y2="48"/><line x1="0" y1="72" x2="400" y2="72"/></g><path id="gA" fill="var(--acc2)" fill-opacity=".14"/><path id="gL" fill="none" stroke="var(--acc2)" stroke-width="2"/><circle id="gP" r="3.5" fill="var(--acc2)"/></svg></div></div>
+      <div class="card qa"><h4>تحميل سريع</h4>
+        <div class="in"><input id="qa-url" placeholder="الصق لينك، أو magnet، أو أكتر من لينك" aria-label="لينك التحميل"><button class="btn pri" type="button">${svg('dl')}ابدأ</button></div>
+        <div class="drop"><b>اسحب هنا</b> لينك أو ملف .torrent أو ملف فيه لينكات</div>
+        <div class="opts"><button class="chip" aria-pressed="true" type="button">مجلد تلقائي حسب النوع</button><button class="chip" aria-pressed="false" type="button">ابدأ 2:00 ص</button><button class="chip" aria-pressed="false" type="button">بصمة SHA-256</button></div></div>
+      <div class="card"><h4>شغّال دلوقتي<span class="sp"></span><button class="btn ghost" type="button">${svg('pause')}إيقاف الكل</button></h4>
+        <div class="active-list">${act.map(d => `
+          <div class="act" data-item="${d.id}"><span class="fi ${d.t}">${svg(icon(d.t))}</span><div style="min-width:0">
+            <div class="t"><b class="ltr">${d.name}</b><span class="mono" data-f="line">${line(d)}</span></div>${segsHTML(d)}</div>
+            ${d.st === 'exp' ? `<button class="btn" type="button" data-pick="${d.id}">${svg('refresh')}جدّد</button>` : `<button class="btn ghost" type="button" aria-label="إيقاف">${svg('pause')}</button>`}</div>`).join('')}
+        </div></div>
+      <div class="card"><h4>النهارده</h4><div class="stats">
+        <div class="stat"><small>اتحمّل</small><b>24.3 GB</b></div><div class="stat"><small>متوسط السرعة</small><b>14.8 MB/s</b></div>
+        <div class="stat"><small>ملفات خلصت</small><b>9</b></div><div class="stat"><small>وقت اتوفّر بالتقسيم</small><b>41 د</b></div>
+        <div class="disk"><div class="r"><span>القرص D:\\</span><span class="mono">312 GB فاضيين من 1 TB</span></div><div class="bar"><i style="width:69%"></i></div></div></div></div>
+      <div class="card" style="grid-column:1/-1"><h4>الملفات الأخيرة<span class="sp"></span><button class="btn ghost" type="button" data-go="recent">عرض الكل</button></h4>
+        <div class="recent">${R.slice(0, 5).map(rf).join('')}</div></div>
+    </div>`;
+  }
+  function line(d) {
+    if (d.st === 'exp') return `${fmt(prog(d) * d.size)} / ${fmt(d.size)} · متوقف`;
+    if (d.st === 'tor') return `${(prog(d) * 100).toFixed(0)}% · ${d.speed.toFixed(1)} MB/s · ${d.peers} peer`;
+    return `${fmt(prog(d) * d.size)} / ${fmt(d.size)} · ${d.speed.toFixed(1)} MB/s · ${eta(d)}`;
+  }
+  function rf(r) {
+    return `<div class="rf"><span class="fi ${r[1]}">${svg(icon(r[1]))}</span><div class="n"><span class="ltr">${r[0]}</span>${r[6] ? `<span class="badge">${r[6]}</span>` : ''}<small class="ltr">D:\\Downloads\\${r[3]}</small></div>
+      <span class="mono c">${fmt(r[2])}</span><span class="c">${r[4]} · <span class="mono">${r[5]}</span></span><span class="c">من ${['Edge', 'الحافظة', 'Edge', 'Edge'][r[0].length % 4]}</span>
+      <span class="acts"><button class="btn ghost" type="button" aria-label="فتح">${svg('open')}</button><button class="btn ghost" type="button" aria-label="المجلد">${svg('folder')}</button></span></div>`;
+  }
+  function list() {
+    const f = S.filter;
+    return D.filter(d => f === 'all' ? true : f === 'run' ? ['run', 'tor'].includes(d.st) : f === 'q' ? ['q', 'sch'].includes(d.st) : f === 'done' ? d.st === 'done' : f === 'tor' ? d.st === 'tor' : d.t === f);
+  }
+  function downloads(title = 'التحميلات') {
+    const items = list();
+    if (!items.find(d => d.id === S.sel) && items[0]) S.sel = items[0].id;
+    const chips = [['all', 'الكل'], ['run', 'شغّال'], ['q', 'طابور ومجدول'], ['done', 'خلصان'], ['tor', 'تورنت'], ['video', 'فيديو'], ['app', 'برامج'], ['archive', 'مضغوط']];
+    return `
+    <div class="vh"><h3>${title}</h3><span class="sp"></span><div class="search">${svg('search')}بحث بالاسم أو الموقع…</div>
+      <div class="seg-tog" role="group" aria-label="طريقة العرض"><button type="button" data-viewmode="table" aria-pressed="${S.view === 'table'}" aria-label="جدول">${svg('list')}</button><button type="button" data-viewmode="cards" aria-pressed="${S.view === 'cards'}" aria-label="كروت">${svg('grid')}</button></div></div>
+    <div class="tools"><button class="btn pri" type="button">${svg('plus')}إضافة</button><button class="btn" type="button">${svg('play')}استكمال</button><button class="btn" type="button">${svg('pause')}إيقاف</button><button class="btn" type="button">${svg('trash')}حذف</button><button class="btn" type="button">${svg('cal')}جدولة</button><span class="sp"></span>
+      <div class="chips">${chips.map(c => `<button class="chip" type="button" data-filter="${c[0]}" aria-pressed="${S.filter === c[0]}">${c[1]}</button>`).join('')}</div></div>
+    <div class="dl-split">
+      ${S.view === 'table' ? `<div class="tbl" role="listbox" aria-label="التحميلات"><div class="th"><span></span><span>الاسم</span><span>الحجم</span><span>التقدم</span><span>السرعة</span><span>فاضل</span><span>الحالة</span></div>
+        ${items.map(d => `<button class="row" role="option" data-pick="${d.id}" data-item="${d.id}" aria-selected="${d.id === S.sel}"><span class="fi ${d.t}">${svg(icon(d.t))}</span><span class="n ltr">${d.name}</span><span class="mono c">${fmt(d.size)}</span>
+          <span>${d.st === 'tor' ? `<div class="pieces" data-seg="${d.id}">${d.segs.filter((_, i) => i % 2 === 0).map(h => `<span class="${h ? 'h' : ''}"></span>`).join('')}</div>` : `<div class="bar"><i data-f="bar" style="width:${prog(d) * 100}%;${d.st === 'exp' ? 'background:var(--warn)' : d.st === 'done' ? 'background:var(--good)' : ''}"></i></div>`}</span>
+          <span class="mono" data-f="speed">${d.speed ? d.speed.toFixed(1) + ' MB/s' : '—'}</span><span class="mono c" data-f="eta">${eta(d)}</span><span>${pill(d)}</span></button>`).join('')}</div>`
+      : `<div class="cards">${items.map(d => `<button class="card dcard" data-pick="${d.id}" data-item="${d.id}" aria-selected="${d.id === S.sel}"><div class="t"><span class="fi ${d.t}">${svg(icon(d.t))}</span><b class="ltr">${d.name}</b>${pill(d)}</div>${segsHTML(d)}<div class="m mono" data-f="line">${line(d)}</div></button>`).join('')}</div>`}
+      <div class="card" id="detail">${detail()}</div>
+    </div>`;
+  }
+  function detail() {
+    const d = D.find(x => x.id === S.sel); if (!d) return '';
+    const head = `<div class="dt"><span class="fi ${d.t}">${svg(icon(d.t))}</span><b class="ltr">${d.name}</b>${pill(d)}<span style="flex:1"></span><button class="btn ghost" type="button">${svg('folder')}المجلد</button></div>`;
+    if (d.st === 'tor') {
+      return `<div class="detail"><div>${head}
+        <div class="pieces" data-seg="${d.id}" style="height:22px">${d.segs.map(h => `<span class="${h ? 'h' : ''}"></span>`).join('')}</div>
+        <div class="cmap-l"><span>${d.segs.length} قطعة · الملوّن عندك</span><span class="mono" data-f="line">${line(d)}</span></div>
+        <div style="margin-top:12px;display:flex;gap:18px;flex-wrap:wrap"><span class="toggle"><button class="sw2" role="switch" data-sw="seq" aria-checked="${S.sw.seq}" aria-label="تشغيل أثناء التحميل"></button>تشغيل أثناء التحميل (بالترتيب)</span><button class="btn" type="button">${svg('play')}شغّل الفيديو</button></div></div>
+        <div><dl class="kv"><dt>Peers / Seeds</dt><dd class="mono">${d.peers} / ${d.seeds}</dd><dt>نسبة الرفع</dt><dd class="mono">${d.ratio} من 1.0</dd><dt>حفظ في</dt><dd class="ltr">${d.path}</dd></dl>
+        <div class="tfiles" style="margin-top:10px">${d.files.map((f, i) => `<label><input type="checkbox" id="tf${i}" ${f[2] ? 'checked' : ''}><span class="n ltr">${f[0]}</span><span class="c mono">${fmt(f[1])}</span></label>`).join('')}</div></div></div>`;
+    }
+    const map = d.st === 'q' || d.st === 'sch' ? '' : `<div class="cmap ${d.st === 'exp' ? 'exp' : ''}" data-seg="${d.id}" style="grid-template-columns:repeat(${d.segs.length},1fr)">${d.segs.map(w => `<span class="${w >= 1 ? 'ok' : ''}"><i style="width:${w * 100}%"></i></span>`).join('')}</div>
+      <div class="cmap-l"><span>${d.segs.length} اتصال · كل خانة جزء من الملف بيتحمّل لوحده</span><span class="mono" data-f="line">${line(d)}</span></div>`;
+    const extra = d.st === 'exp' ? `<div class="warnbox"><span><b>اللينك انتهى عند ${(prog(d) * 100).toFixed(0)}%.</b> الـ ${fmt(prog(d) * d.size)} اللي اتحمّلوا محفوظين. KDM هيفتح الصفحة في Edge ويلقط لينك جديد لنفس الملف ويكمّل.</span><span style="display:flex;gap:8px"><button class="btn pri" type="button">${svg('refresh')}جدّد تلقائياً</button><button class="btn" type="button">الصق لينك جديد</button></span></div>`
+      : d.st === 'sch' ? `<div class="warnbox" style="border-color:var(--line);background:var(--surf2)"><span>هيبدأ الساعة <b style="color:var(--ink)">2:00 ص</b>، وبعد ما يخلص الجهاز هيعمل Sleep.</span></div>`
+      : d.st === 'done' ? `<div class="warnbox" style="border-color:color-mix(in srgb,var(--good) 40%,transparent);background:color-mix(in srgb,var(--good) 8%,transparent)"><span><b style="color:var(--good)">خلص ومطابق.</b> اتأكدنا من الـ SHA-256، واتفك الضغط في <span class="ltr">Blender-4.3-windows-x64\\</span></span></div>`
+      : d.note ? `<div class="cmap-l" style="margin-top:10px"><span>${d.note}</span></div>` : '';
+    return `<div class="detail"><div>${head}${map}${extra}</div>
+      <dl class="kv"><dt>السيرفر</dt><dd class="ltr">${d.host}</dd><dt>بيدعم التقسيم</dt><dd class="ok-t">أيوه (206 Partial)</dd><dt>ETag</dt><dd class="mono">${d.etag || '—'}</dd><dt>التحقق</dt><dd>${d.sum || '—'}</dd><dt>حفظ في</dt><dd class="ltr">${d.path}</dd><dt>بدأ</dt><dd>${d.started}</dd><dt>المصدر</dt><dd>Edge · بالكوكيز</dd></dl></div>`;
+  }
+  function recent() {
+    const groups = [...new Set(R.map(r => r[4]))];
+    return `<div class="vh"><h3>الملفات الأخيرة</h3><span class="sp"></span><div class="search">${svg('search')}بحث في الملفات…</div><button class="btn" type="button">${svg('folder')}فتح مجلد التحميلات</button></div>
+      <div class="chips"><button class="chip" aria-pressed="true" type="button">الكل</button><button class="chip" aria-pressed="false" type="button">فيديو</button><button class="chip" aria-pressed="false" type="button">برامج</button><button class="chip" aria-pressed="false" type="button">مضغوط</button><button class="chip" aria-pressed="false" type="button">مستندات</button><button class="chip" aria-pressed="false" type="button">صوت</button></div>
+      <div class="card">${groups.map(g => `<div class="grp">${g}</div><div class="recent">${R.filter(r => r[4] === g).map(rf).join('')}</div>`).join('')}</div>`;
+  }
+  function schedule() {
+    return `<div class="vh"><h3>الجدولة</h3><span class="sp"></span><button class="btn pri" type="button">${svg('plus')}جدول جديد</button></div>
+      <div class="set"><div class="card"><h4>جدول الليل</h4>
+        <div class="srow"><span>يبدأ<small>كل يوم</small></span><span class="mono">02:00</span></div>
+        <div class="srow"><span>يقف<small>لو لسه ماخلصش</small></span><span class="mono">08:00</span></div>
+        <div class="srow"><span>بعد ما يخلص<small>كل التحميلات اللي في الجدول</small></span><span>Sleep</span></div>
+        <div class="srow"><span>windows-sdk-26100.iso</span>${pill(D[5])}</div></div>
+      <div class="card"><h4>حدود السرعة بالوقت</h4>
+        <div class="srow"><span>وقت الشغل<small>9 ص لحد 5 م</small></span><span class="mono">5 MB/s</span></div>
+        <div class="srow"><span>بالليل</span><span>من غير حد</span></div>
+        <div class="srow"><span>لما تلعب أو في اجتماع<small>بيعرف لوحده لما تكون full screen</small></span><span class="mono">1 MB/s</span></div></div></div>`;
+  }
+  function sw(k, label, sub) { return `<div class="srow"><span>${label}<small>${sub}</small></span><button class="sw2" role="switch" data-sw="${k}" aria-checked="${S.sw[k]}" aria-label="${label}"></button></div>`; }
+  function settings() {
+    return `<div class="vh"><h3>الإعدادات</h3></div>
+      <div class="set"><div class="card"><h4>التحميل</h4>
+        <div class="srow"><span>اتصالات لكل ملف<small>من 1 لـ 32</small></span><span style="display:flex;gap:10px;align-items:center"><input type="range" id="r-conns" min="1" max="32" value="${S.conns}"><span class="val" id="v-conns">${S.conns}</span></span></div>
+        <div class="srow"><span>تحميلات في نفس الوقت</span><span style="display:flex;gap:10px;align-items:center"><input type="range" id="r-active" min="1" max="8" value="${S.active}"><span class="val" id="v-active">${S.active}</span></span></div>
+        ${sw('verify', 'التحقق من سلامة الملف', 'لو الموقع حاطط بصمة SHA-256')}${sw('extract', 'فك الضغط تلقائياً', 'zip و 7z، في فولدر باسم الملف')}</div>
+      <div class="card"><h4>التصرف</h4>${sw('clip', 'مراقبة الحافظة', 'لما تنسخ لينك تحميل يظهرلك اقتراح')}${sw('game', 'وضع الألعاب', 'يهدّي السرعة وإنت full screen')}${sw('shut', 'اقفل الجهاز بعد ما الكل يخلص', 'أو Sleep')}
+        <div class="srow"><span>اللغة</span><span class="chips"><button class="chip" aria-pressed="true" type="button">العربية</button><button class="chip" aria-pressed="false" type="button">English</button></span></div>
+        <div class="srow"><span>الشكل</span><span class="chips"><button class="chip" type="button" data-skin2="midnight" aria-pressed="${S.skin === 'midnight'}">Midnight</button><button class="chip" type="button" data-skin2="graphite" aria-pressed="${S.skin === 'graphite'}">Graphite</button><button class="chip" type="button" data-skin2="daylight" aria-pressed="${S.skin === 'daylight'}">Daylight</button></span></div></div></div>`;
+  }
+  function widget() {
+    $('#w-items').innerHTML = D.filter(d => ['run', 'tor', 'exp'].includes(d.st)).slice(0, 3).map(d => `<div class="wi" data-item="${d.id}" style="margin-bottom:10px"><div class="t"><b class="ltr">${d.name}</b><span class="mono" data-f="pct">${d.st === 'exp' ? 'جدّد اللينك' : (prog(d) * 100).toFixed(0) + '%'}</span></div>${segsHTML(d)}</div>`).join('');
+  }
+  function render() {
+    const v = $('#view');
+    v.innerHTML = S.page === 'home' ? home() : S.page === 'downloads' ? downloads() : S.page === 'torrents' ? (S.filter = 'tor', downloads('التورنت')) : S.page === 'recent' ? recent() : S.page === 'schedule' ? schedule() : settings();
+    $$('.nav').forEach(n => n.setAttribute('aria-current', n.dataset.page === S.page && (!n.dataset.filter || n.dataset.filter === S.filter) && !(S.page === 'downloads' && !n.dataset.filter && ['video', 'app', 'archive'].includes(S.filter)) ? 'page' : 'false'));
+    drawGraph(); widget();
+  }
+  function drawGraph() {
+    const L = $('#gL'); if (!L) return;
+    const W = 400, H = 96, max = 20, xy = hist.map((y, i) => [i * W / (hist.length - 1), H - 4 - (y / max) * (H - 10)]);
+    const d = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    L.setAttribute('d', d); $('#gA').setAttribute('d', d + ` L${W} ${H} L0 ${H} Z`);
+    const e = xy[xy.length - 1]; $('#gP').setAttribute('cx', e[0]); $('#gP').setAttribute('cy', e[1]);
+  }
+  function setSkin(s) {
+    S.skin = s; $('#app').dataset.skin = s; $('#desk').dataset.skin = s;
+    $$('.skin-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin === s));
+    $$('[data-skin2]').forEach(b => b.setAttribute('aria-pressed', b.dataset.skin2 === s));
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.classList.contains('skin-btn')) return setSkin(t.dataset.skin);
+    if (t.dataset.skin2) return setSkin(t.dataset.skin2);
+    if (t.classList.contains('nav')) { S.page = t.dataset.page; S.filter = t.dataset.filter || 'all'; return render(); }
+    if (t.dataset.go) { S.page = t.dataset.go; S.filter = 'all'; return render(); }
+    if (t.dataset.viewmode) { S.view = t.dataset.viewmode; return render(); }
+    if (t.dataset.filter && t.classList.contains('chip')) { S.filter = t.dataset.filter; if (S.page === 'torrents') S.page = 'downloads'; return render(); }
+    if (t.dataset.pick) { S.sel = +t.dataset.pick; if (S.page === 'home') { S.page = 'downloads'; S.filter = 'all'; render(); return; }
+      $$('[data-pick]').forEach(r => r.setAttribute('aria-selected', +r.dataset.pick === S.sel)); $('#detail').innerHTML = detail(); return; }
+    if (t.dataset.sw) { S.sw[t.dataset.sw] = !S.sw[t.dataset.sw]; t.setAttribute('aria-checked', S.sw[t.dataset.sw]); return; }
+    if (t.classList.contains('chip') && t.hasAttribute('aria-pressed') && !t.dataset.filter) { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') !== 'true'); }
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'r-conns') { S.conns = +e.target.value; $('#v-conns').textContent = S.conns; }
+    if (e.target.id === 'r-active') { S.active = +e.target.value; $('#v-active').textContent = S.active; }
+  });
+
+  function tick() {
+    let total = 0;
+    D.forEach(d => {
+      if (d.st === 'run') {
+        d.speed = Math.max(.2, d.speed + (Math.random() - .5) * (d.id === 1 ? 1.2 : .1)); total += d.speed;
+        const per = d.speed * MB * .9 / (d.size / d.segs.length);
+        d.segs = d.segs.map(w => w >= 1 ? 1 : Math.min(1, w + per * (.6 + Math.random() * .8)));
+        if (prog(d) > .995) { d.segs = d.segs.map(() => .2); }
+      } else if (d.st === 'tor') {
+        d.speed = Math.max(1, d.speed + (Math.random() - .5) * .8); total += d.speed;
+        if (Math.random() < .6) { const i = d.segs.findIndex((h, k) => !h && k >= Math.floor(prog(d) * 20)); if (i >= 0) d.segs[i] = true; }
+        if (prog(d) > .97) d.segs = d.segs.map((_, k) => k < 20);
+      }
+    });
+    hist.shift(); hist.push(total);
+    const s = total.toFixed(1);
+    $$('[data-live="total"]').forEach(e => e.textContent = s + ' MB/s');
+    $$('[data-live="num"]').forEach(e => e.textContent = s);
+    drawGraph();
+    D.forEach(d => {
+      if (!['run', 'tor'].includes(d.st)) return;
+      $$(`[data-seg="${d.id}"]`).forEach(bar => {
+        if (d.st === 'tor') { const half = bar.children.length < d.segs.length; [...bar.children].forEach((c, i) => c.classList.toggle('h', !!d.segs[half ? i * 2 : i])); }
+        else [...bar.children].forEach((c, i) => { c.firstChild.style.width = d.segs[i] * 100 + '%'; c.classList.toggle('ok', d.segs[i] >= 1); });
+      });
+      $$(`[data-item="${d.id}"]`).forEach(el => {
+        el.querySelectorAll('[data-f="line"]').forEach(x => x.textContent = line(d));
+        el.querySelectorAll('[data-f="speed"]').forEach(x => x.textContent = d.speed.toFixed(1) + ' MB/s');
+        el.querySelectorAll('[data-f="eta"]').forEach(x => x.textContent = eta(d));
+        el.querySelectorAll('[data-f="bar"]').forEach(x => x.style.width = prog(d) * 100 + '%');
+        el.querySelectorAll('[data-f="pct"]').forEach(x => x.textContent = (prog(d) * 100).toFixed(0) + '%');
+      });
+      if (d.id === S.sel) $$('#detail [data-f="line"]').forEach(x => x.textContent = line(d));
+    });
+  }
+  render();
+  if (!reduce) setInterval(tick, 1000);
+})();
+</script>

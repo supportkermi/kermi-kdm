@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "KDM",
+  "version": "0.1.0",
+  "description": "__MSG_description__",
+  "default_locale": "en",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5Z/dAE+dkJvHHTiRh+JASY1GpWEZXTk1vJPgWsjDekN7UreLu0PZqgDJrj9Uhg2Q27bnpnm23xw+JDMxe0E8entzS2SaY87M4dXDsf/MOm/KMUUUAOgeLY0V7EeOADGjJgFq/+yHAxhf7p3wEFSFdmlbcisCo0mizPSW26GCVXGsu/+5huguOQLkgqpJqODaT8SpgJcH8hQjq8VLouJI7Lfn9sy615KL2d6Su7lffNLA89EgM+6hMCAvPUOaVbfEgGP/MEh6S19Tlare1xGhaL/Dl3FNa/cZZkK8sJfPbBDpNsEuM5ZUoPkw7akmywdtWnIvb+bfkbmgcN3e2E4uawIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["downloads", "cookies", "contextMenus", "nativeMessaging", "webRequest", "storage", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }]
+}
