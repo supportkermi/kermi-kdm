@@ -293,6 +293,21 @@ pub fn register_native_host(nmhost: &Path, data: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Installs made before 1.0.3 point their shortcuts at <install dir>\kdm.ico. An in-app update only swaps
+/// KDM.exe, so refresh that file with the embedded icon and tell Explorer to redraw icons.
+pub fn refresh_install_icon() {
+    const ICO: &[u8] = include_bytes!("../assets/kdm.ico");
+    let Ok(exe) = std::env::current_exe() else { return };
+    let Some(dir) = exe.parent() else { return };
+    let ico = dir.join("kdm.ico");
+    if !ico.exists() { return; }
+    if std::fs::read(&ico).map(|b| b == ICO).unwrap_or(false) { return; }
+    if std::fs::write(&ico, ICO).is_ok() {
+        use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
+        unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

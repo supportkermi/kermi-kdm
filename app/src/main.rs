@@ -412,6 +412,7 @@ fn main() {
         std::thread::sleep(Duration::from_millis(2500));
     }
     updater::cleanup();
+    sys::refresh_install_icon();
     if sys::already_running() {
         return;
     }

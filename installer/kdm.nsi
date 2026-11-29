@@ -57,18 +57,20 @@ Section "KDM" SecMain
   Sleep 800
   SetOutPath "$INSTDIR"
   File "${SRC}\target\release\KDM.exe"
-  File "/oname=kdm.ico" "${SRC}\app\assets\kdm.ico"
+  Delete "$INSTDIR\kdm.ico"
+  Delete "$INSTDIR\kdm-*.ico"
+  File "/oname=kdm-${VERSION}.ico" "${SRC}\app\assets\kdm.ico"
   WriteUninstaller "$INSTDIR\Uninstall KDM.exe"
 
   CreateDirectory "$SMPROGRAMS\Kermi"
-  CreateShortcut "$SMPROGRAMS\Kermi\KDM.lnk" "$INSTDIR\KDM.exe" "" "$INSTDIR\kdm.ico" 0
-  CreateShortcut "$DESKTOP\KDM.lnk" "$INSTDIR\KDM.exe" "" "$INSTDIR\kdm.ico" 0
+  CreateShortcut "$SMPROGRAMS\Kermi\KDM.lnk" "$INSTDIR\KDM.exe" "" "$INSTDIR\kdm-${VERSION}.ico" 0
+  CreateShortcut "$DESKTOP\KDM.lnk" "$INSTDIR\KDM.exe" "" "$INSTDIR\kdm-${VERSION}.ico" 0
 
   WriteRegStr HKCU "${UNINST}" "DisplayName" "${LONGNAME}"
   WriteRegStr HKCU "${UNINST}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINST}" "Publisher" "Kermi"
   WriteRegStr HKCU "${UNINST}" "URLInfoAbout" "https://kermi.one/kdm"
-  WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\kdm.ico"
+  WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\kdm-${VERSION}.ico"
   WriteRegStr HKCU "${UNINST}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${UNINST}" "UninstallString" '"$INSTDIR\Uninstall KDM.exe"'
   WriteRegDWORD HKCU "${UNINST}" "NoModify" 1
@@ -83,6 +85,7 @@ Section "Uninstall"
   Delete "$INSTDIR\KDM.exe"
   Delete "$INSTDIR\KDM.exe.old"
   Delete "$INSTDIR\kdm.ico"
+  Delete "$INSTDIR\kdm-*.ico"
   Delete "$INSTDIR\Uninstall KDM.exe"
   RMDir "$INSTDIR"
   Delete "$SMPROGRAMS\Kermi\KDM.lnk"
