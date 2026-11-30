@@ -110,6 +110,11 @@ impl Torrents {
         self.handles.lock().unwrap().get(&id).cloned()
     }
 
+    /// The live torrent of an item, for streaming.
+    pub fn handle_of(&self, id: DownloadId) -> Option<Arc<ManagedTorrent>> {
+        self.handle(id)
+    }
+
     pub async fn remove(&self, id: DownloadId, delete_files: bool) {
         let h = self.handles.lock().unwrap().remove(&id);
         if let (Some(h), Some(s)) = (h, self.session.get()) {

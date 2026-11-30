@@ -14,6 +14,8 @@ pub enum JobState {
     Scheduled,
     Probing,
     Running,
+    /// The internet is gone; the download continues by itself when it is back.
+    WaitingNetwork,
     Paused,
     LinkExpired,
     Verifying,
@@ -72,3 +74,5 @@ pub mod retry;
 pub mod state;
 pub mod queue;
 pub mod torrent;
+pub mod net;
+pub mod stream;

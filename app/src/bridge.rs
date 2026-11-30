@@ -78,6 +78,12 @@ pub enum UiMsg {
     RefreshLink { id: u64 },
     Select { id: u64, files: Vec<usize> },
     Open { id: u64 },
+    /// Play while downloading; `file` = torrent file index.
+    Watch {
+        id: u64,
+        #[serde(default)]
+        file: Option<usize>,
+    },
     Folder { id: u64 },
     OpenDownloads,
     SaveSettings { engine: Settings, ui: UiPrefs },
@@ -185,6 +191,7 @@ fn state_name(s: &JobState) -> (&'static str, Option<String>) {
         JobState::Scheduled => ("scheduled", None),
         JobState::Probing => ("probing", None),
         JobState::Running => ("running", None),
+        JobState::WaitingNetwork => ("offline", None),
         JobState::Paused => ("paused", None),
         JobState::LinkExpired => ("expired", None),
         JobState::Verifying => ("verifying", None),
@@ -209,6 +216,7 @@ pub fn item_view(it: &Item, live: Option<&Live>) -> Value {
         "added": it.added, "finished": it.finished, "source": it.source, "seeding": it.seeding,
         "files": it.files, "only": it.torrent.as_ref().and_then(|t| t.only_files.clone()),
         "sha": it.sha256.is_some(),
+        "media": if it.kind == ItemKind::Torrent { it.files.iter().any(|f| engine::stream::is_media(&f.path)) } else { engine::stream::is_media(&it.name) },
     })
 }
 
@@ -227,6 +235,8 @@ mod tests {
         assert_eq!(parse(r#"{"t":"remove","id":3,"delete":true}"#), Some(UiMsg::Remove { id: 3, delete: true }));
         assert_eq!(parse(r#"{"t":"remove","id":3}"#), Some(UiMsg::Remove { id: 3, delete: false }));
         assert_eq!(parse("not json"), None);
+        assert_eq!(parse(r#"{"t":"watch","id":4,"file":2}"#), Some(UiMsg::Watch { id: 4, file: Some(2) }));
+        assert_eq!(parse(r#"{"t":"watch","id":4,"file":null}"#), Some(UiMsg::Watch { id: 4, file: None }));
     }
 
     #[test]

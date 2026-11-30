@@ -57,7 +57,7 @@ main.view { padding: 20px 24px; overflow: auto; min-width: 0; display: flex; fle
 .s-running, .s-probing, .s-verifying { color: var(--acc2); background: color-mix(in srgb, var(--acc2) 14%, transparent); }
 .s-tor { color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); }
 .s-done { color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); }
-.s-expired { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.s-expired, .s-offline { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); }
 .s-failed { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .s-queued, .s-paused, .s-scheduled { color: var(--muted); background: var(--surf2); }
 .segs { display: flex; gap: 2px; height: 7px; }
@@ -165,7 +165,7 @@ html[dir="rtl"] .cmap span i { inset: 0 0 0 auto; }
 .box.bad b { color: var(--bad); }
 .box .row2 { display: flex; gap: 8px; flex-wrap: wrap; }
 .tfiles { display: grid; gap: 4px; font-size: 12px; max-height: 150px; overflow: auto; }
-.tfiles label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.tfiles label { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
 .tfiles input { accent-color: var(--acc); margin: 0; }
 .tfiles .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tfiles .c { color: var(--muted); }
@@ -227,6 +227,7 @@ html[dir="rtl"] .toasts { transform: translateX(50%); }
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M10 8.5l5 2.5-5 2.5zM8 21h8"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></symbol>
@@ -270,7 +271,7 @@ const T = {
     viewAll: 'عرض الكل', nothingActive: 'مافيش تحميل شغال', nothingActiveSub: 'الصق لينك فوق أو حمّل من المتصفح', noRecent: 'لسه مافيش ملفات', noRecentSub: 'الملفات اللي تخلص هتظهر هنا',
     add: 'إضافة', resume: 'استكمال', pause: 'إيقاف', remove: 'حذف', searchPh: 'بحث بالاسم أو الموقع…', all: 'الكل', running: 'شغّال', queuedSch: 'طابور ومجدول', doneF: 'خلصان', problems: 'محتاج تدخل',
     name: 'الاسم', size: 'الحجم', progress: 'التقدم', speed: 'السرعة', left: 'فاضل', state: 'الحالة', table: 'جدول', cardsV: 'كروت', emptyList: 'مافيش حاجة هنا', emptyListSub: 'غيّر الفلتر أو أضف تحميل جديد',
-    st_queued: 'في الطابور', st_scheduled: 'مجدول', st_probing: 'بيجهّز', st_running: 'شغّال', st_paused: 'متوقف', st_expired: 'اللينك انتهى', st_verifying: 'بيتأكد', st_extracting: 'بيفك الضغط', st_done: 'خلص', st_failed: 'فشل', torrentT: 'تورنت', seeding: 'بيرفع',
+    st_queued: 'في الطابور', st_scheduled: 'مجدول', st_probing: 'بيجهّز', st_running: 'شغّال', st_paused: 'متوقف', st_expired: 'اللينك انتهى', st_verifying: 'بيتأكد', st_extracting: 'بيفك الضغط', st_done: 'خلص', st_failed: 'فشل', st_offline: 'مستني النت', torrentT: 'تورنت', seeding: 'بيرفع',
     folder: 'المجلد', openF: 'فتح', server: 'السيرفر', savedIn: 'حفظ في', link: 'اللينك', added: 'اتضاف', source: 'المصدر', conns: 'اتصال', cellsNote: 'كل خانة جزء من الملف بيتحمّل لوحده', checksum: 'التحقق', shaSet: 'SHA-256 هيتراجع', none: '—',
     expiredBox: 'اللينك انتهى عند', expiredKept: 'اللي اتحمّل محفوظ. هات لينك جديد لنفس الملف وKDM هيكمّل من نفس النقطة.', refreshAuto: 'جدّد من المتصفح', pasteNew: 'الصق لينك جديد', use: 'استخدم',
     failedBox: 'التحميل وقف:', retry: 'حاول تاني', doneBox: 'خلص.', doneSha: 'والبصمة مطابقة.', schedBox: 'هيبدأ في وقت جدول الليل.',
@@ -282,7 +283,7 @@ const T = {
     behave: 'التصرف', clip: 'مراقبة الحافظة', clipSub: 'لما تنسخ لينك تحميل يظهرلك اقتراح', tray: 'الإغلاق للـ tray', traySub: 'زرار X يخفي البرنامج بس', startup: 'يشتغل مع الويندوز', lang: 'اللغة', skin: 'الشكل', save: 'حفظ', saved: 'اتحفظ',
     cancelDl: 'إلغاء التحميل', cancelT: 'إلغاء التحميل؟', cancelText: 'التحميل هيقف والجزء اللي اتحمّل هيتمسح.', keepIt: 'لأ، كمّل', upToDate: 'عندك آخر نسخة', updFail: 'مقدرناش نوصل لسيرفر التحديثات، جرّب تاني بعدين', updTitle: 'فيه نسخة جديدة من KDM', updWhatsNew: 'الجديد', updNow: 'حدّث دلوقتي', updLater: 'فكّرني بعدين', updDownloading: 'بيحمّل التحديث…', updErr: 'التحديث مكملش', wnTitle: 'الجديد في KDM', ok: 'تمام', updSect: 'التحديثات والإكستنشن', curVer: 'النسخة الحالية', checkUpd: 'شوف لو فيه تحديث', extT: 'إكستنشن المتصفح', extSub: 'عشان التحميلات تتبعت لـ KDM من Edge أو Chrome', extInstall: 'ثبّت الإكستنشن', extStepsT: 'تثبيت الإكستنشن (مرة واحدة بس)', extS1: 'في صفحة الإكستنشنز اللي اتفتحت، شغّل "Developer mode".', extS2: 'دوس "Load unpacked".', extS3: 'اختار الفولدر ده (اتفتحلك كمان):', themeTitle: 'اختار شكل KDM', themeSub: 'تقدر تغيّره بعدين من الإعدادات.', th_midnight: 'غامق بلمسة بنفسجي وسماوي', th_graphite: 'رمادي هادي بلون أزرق واحد', th_daylight: 'فاتح ونضيف للشغل بالنهار', useTheme: 'استخدم الشكل ده', changeLook: 'غيّر الشكل', addTitle: 'تحميل جديد', addHelp: 'لينك في كل سطر. ينفع http أو https أو magnet أو لينك يوتيوب.', ytT: 'تحميل من يوتيوب', ytSub: 'اختار الصيغة والجودة. KDM هيفتكر اختيارك المرة الجاية.', ytFmt: 'صيغة يوتيوب', ytGo: 'حمّل', ytBusy: 'بنجهّز فيديو يوتيوب…', ytFailed: 'مقدرناش نجهّز فيديو يوتيوب. جرّب جودة تانية أو بعد شوية',  startNow: 'ابدأ دلوقتي', addPaused: 'ضيف متوقف', shaPh: 'بصمة SHA-256 (اختياري)', cancel: 'إلغاء',
     rmTitle: 'حذف التحميل', rmText: 'تشيله من القايمة بس، ولا تمسح الملف كمان؟', rmList: 'من القايمة بس', rmFile: 'امسح الملف كمان',
-    badLink: 'مالقيتش لينك صالح', noLinkInClipboard: 'الحافظة مافيهاش لينك', dup: 'الملف ده موجود في القايمة', replaceRejected: 'اللينك الجديد لملف مختلف (الحجم أو النسخة مش زي بعض)', refreshNeedsExtension: 'التجديد التلقائي محتاج إكستنشن KDM في المتصفح', refreshing: 'بنفتح الصفحة في المتصفح ونلقط لينك جديد…', refreshFailed: 'مالقيناش لينك جديد. افتح الصفحة ودوس على لينك التحميل بنفسك، وKDM هيلقطه', extOn: 'الإكستنشن متصل', extOff: 'الإكستنشن مش متصل',
+    badLink: 'مالقيتش لينك صالح', watch: 'شاهد الآن', watchOpening: 'بنفتح الفيديو في VLC… والتحميل مكمّل', watchBrowser: 'بنفتح الفيديو في المتصفح… والتحميل مكمّل', needVlc: 'الصيغة دي محتاجة برنامج VLC عشان تتفرج عليها وهي بتتحمّل. فتحنالك صفحة تحميله', offlineBox: 'النت قطع. التحميل مستني لحد ما يرجع، وهيكمّل لوحده من مكان ما وقف.', noLinkInClipboard: 'الحافظة مافيهاش لينك', dup: 'الملف ده موجود في القايمة', replaceRejected: 'اللينك الجديد لملف مختلف (الحجم أو النسخة مش زي بعض)', refreshNeedsExtension: 'التجديد التلقائي محتاج إكستنشن KDM في المتصفح', refreshing: 'بنفتح الصفحة في المتصفح ونلقط لينك جديد…', refreshFailed: 'مالقيناش لينك جديد. افتح الصفحة ودوس على لينك التحميل بنفسك، وKDM هيلقطه', extOn: 'الإكستنشن متصل', extOff: 'الإكستنشن مش متصل',
     allDone: 'كل التحميلات خلصت', afterIn: 'الجهاز هيعمل الإجراء خلال', sec: 'ثانية', stop: 'إلغاء', offerT: 'لقيت لينك في الحافظة', dl: 'حمّل', ignore: 'تجاهل', doneT: 'خلص', limited: 'وضع الألعاب شغال', gameAuto: 'وضع الألعاب: تلقائي', gameOff: 'وضع الألعاب مقفول', running_n: 'شغالين', queued_n: 'في الطابور', free: 'فاضل' },
   en: { home: 'Home', downloads: 'Downloads', torrents: 'Torrents', recent: 'Recent files', schedule: 'Schedule', settings: 'Settings', cats: 'Categories',
     Videos: 'Videos', Music: 'Music', Compressed: 'Compressed', Programs: 'Programs', Documents: 'Documents', Images: 'Images',
@@ -292,7 +293,7 @@ const T = {
     viewAll: 'View all', nothingActive: 'Nothing is downloading', nothingActiveSub: 'Paste a link above or download from your browser', noRecent: 'No files yet', noRecentSub: 'Finished files show up here',
     add: 'Add', resume: 'Resume', pause: 'Pause', remove: 'Remove', searchPh: 'Search by name or site…', all: 'All', running: 'Running', queuedSch: 'Queued & scheduled', doneF: 'Finished', problems: 'Needs attention',
     name: 'Name', size: 'Size', progress: 'Progress', speed: 'Speed', left: 'Left', state: 'Status', table: 'Table', cardsV: 'Cards', emptyList: 'Nothing here', emptyListSub: 'Change the filter or add a download',
-    st_queued: 'Queued', st_scheduled: 'Scheduled', st_probing: 'Preparing', st_running: 'Running', st_paused: 'Paused', st_expired: 'Link expired', st_verifying: 'Verifying', st_extracting: 'Extracting', st_done: 'Done', st_failed: 'Failed', torrentT: 'Torrent', seeding: 'Seeding',
+    st_queued: 'Queued', st_scheduled: 'Scheduled', st_probing: 'Preparing', st_running: 'Running', st_paused: 'Paused', st_expired: 'Link expired', st_verifying: 'Verifying', st_extracting: 'Extracting', st_done: 'Done', st_failed: 'Failed', st_offline: 'Waiting for internet', torrentT: 'Torrent', seeding: 'Seeding',
     folder: 'Folder', openF: 'Open', server: 'Server', savedIn: 'Saved in', link: 'Link', added: 'Added', source: 'Source', conns: 'connections', cellsNote: 'each cell is one part of the file downloading on its own', checksum: 'Checksum', shaSet: 'SHA-256 will be checked', none: '—',
     expiredBox: 'The link expired at', expiredKept: 'What was downloaded is kept. Give KDM a new link to the same file and it continues from here.', refreshAuto: 'Refresh from the browser', pasteNew: 'Paste a new link', use: 'Use',
     failedBox: 'The download stopped:', retry: 'Try again', doneBox: 'Finished.', doneSha: 'The checksum matches.', schedBox: 'Starts in the night schedule window.',
@@ -304,7 +305,7 @@ const T = {
     behave: 'Behaviour', clip: 'Watch the clipboard', clipSub: 'Offers to download links you copy', tray: 'Close to tray', traySub: 'The X button only hides KDM', startup: 'Start with Windows', lang: 'Language', skin: 'Look', save: 'Save', saved: 'Saved',
     cancelDl: 'Cancel download', cancelT: 'Cancel this download?', cancelText: 'It stops and the downloaded part is deleted.', keepIt: 'No, keep it', upToDate: 'You have the latest version', updFail: 'Could not reach the update server. Try again later', updTitle: 'A new version of KDM is ready', updWhatsNew: "What's new", updNow: 'Update now', updLater: 'Remind me later', updDownloading: 'Downloading the update…', updErr: 'The update did not finish', wnTitle: "What's new in KDM", ok: 'OK', updSect: 'Updates & extension', curVer: 'Current version', checkUpd: 'Check for updates', extT: 'Browser extension', extSub: 'Sends downloads from Edge or Chrome to KDM', extInstall: 'Install the extension', extStepsT: 'Install the extension (once)', extS1: 'On the extensions page that opened, turn on "Developer mode".', extS2: 'Click "Load unpacked".', extS3: 'Pick this folder (it opened too):', themeTitle: 'Choose how KDM looks', themeSub: 'You can change it later in Settings.', th_midnight: 'Dark with violet and cyan', th_graphite: 'Calm grey with one blue accent', th_daylight: 'Light and clean for daytime', useTheme: 'Use this look', changeLook: 'Change look', addTitle: 'New download', addHelp: 'One link per line: http, https, magnet or a YouTube link.', ytT: 'Download from YouTube', ytSub: 'Pick the format and quality. KDM remembers it for next time.', ytFmt: 'YouTube format', ytGo: 'Download', ytBusy: 'Preparing the YouTube video…', ytFailed: 'Could not prepare the YouTube video. Try another quality or try again later',  startNow: 'Start now', addPaused: 'Add paused', shaPh: 'SHA-256 checksum (optional)', cancel: 'Cancel',
     rmTitle: 'Remove download', rmText: 'Remove it from the list only, or delete the file too?', rmList: 'List only', rmFile: 'Delete the file too',
-    badLink: 'No valid link found', noLinkInClipboard: 'The clipboard has no link', dup: 'That file is already in the list', replaceRejected: 'The new link is a different file (size or version differs)', refreshNeedsExtension: 'Automatic refresh needs the KDM browser extension', refreshing: 'Opening the page in your browser to catch a fresh link…', refreshFailed: 'No fresh link found. Open the page and click the download link yourself; KDM will catch it', extOn: 'Extension connected', extOff: 'Extension not connected',
+    badLink: 'No valid link found', watch: 'Watch now', watchOpening: 'Opening in VLC… the download keeps going', watchBrowser: 'Opening in your browser… the download keeps going', needVlc: 'This format needs VLC to play while it downloads. We opened its download page', offlineBox: 'The internet is down. The download waits and continues by itself from where it stopped.', noLinkInClipboard: 'The clipboard has no link', dup: 'That file is already in the list', replaceRejected: 'The new link is a different file (size or version differs)', refreshNeedsExtension: 'Automatic refresh needs the KDM browser extension', refreshing: 'Opening the page in your browser to catch a fresh link…', refreshFailed: 'No fresh link found. Open the page and click the download link yourself; KDM will catch it', extOn: 'Extension connected', extOff: 'Extension not connected',
     allDone: 'All downloads finished', afterIn: 'The PC acts in', sec: 's', stop: 'Cancel', offerT: 'Link found in the clipboard', dl: 'Download', ignore: 'Ignore', doneT: 'Finished', limited: 'Game mode is on', gameAuto: 'Game mode: auto', gameOff: 'Game mode off', running_n: 'running', queued_n: 'queued', free: 'free' },
 };
 const S = { page: 'home', filter: 'all', sel: null, view: 'table', search: '', items: [], totals: {}, settings: null, ui: { lang: 'ar', skin: 'midnight' }, hist: [], peak: 0, sig: '', draft: '', modal: null, version: '' };
@@ -326,6 +327,9 @@ const pct = (it) => it.size ? Math.min(100, it.done / it.size * 100) : (it.st ==
 const cat = (it) => it.torrent ? 'tor' : (it.cat || 'file');
 const icon = (it) => svg(it.torrent ? 'mag' : (it.cat || 'file'));
 const isActive = (it) => ['running', 'probing', 'verifying'].includes(it.st);
+const isLive = (it) => isActive(it) || it.st === 'offline';
+const MEDIA = /\.(mp4|m4v|mkv|webm|mov|avi|wmv|flv|ts|m2ts|mpg|mpeg|3gp|ogv|mp3|m4a|aac|flac|wav|ogg|opus|wma)$/i;
+const canWatch = (it) => it.media && !['done', 'failed', 'expired'].includes(it.st);
 function pill(it) {
   if (it.torrent && it.st === 'running') return `<span class="pill s-tor">${t('torrentT')}</span>`;
   if (it.seeding) return `<span class="pill s-tor">${t('seeding')}</span>`;
@@ -333,7 +337,7 @@ function pill(it) {
 }
 function line(it) {
   const got = fmtB(it.done) + ' / ' + fmtB(it.size);
-  if (it.st === 'expired' || it.st === 'paused') return got + ' · ' + t('st_' + it.st);
+  if (it.st === 'expired' || it.st === 'paused' || it.st === 'offline') return got + ' · ' + t('st_' + it.st);
   if (it.torrent && isActive(it)) return pct(it).toFixed(0) + '% · ' + fmtS(it.speed) + ' · ' + it.conns + ' peer';
   if (isActive(it)) return got + ' · ' + fmtS(it.speed) + ' · ' + eta(it);
   return got;
@@ -347,7 +351,7 @@ function filtered() {
   return S.items.filter((it) => {
     if (q && !(it.name.toLowerCase().includes(q) || (it.host || '').toLowerCase().includes(q))) return false;
     if (f === 'all') return true;
-    if (f === 'run') return isActive(it);
+    if (f === 'run') return isLive(it);
     if (f === 'q') return ['queued', 'scheduled', 'paused'].includes(it.st);
     if (f === 'done') return it.st === 'done';
     if (f === 'prob') return ['expired', 'failed'].includes(it.st);
@@ -387,7 +391,7 @@ function status() {
 
 /* ---------- pages ---------- */
 function home() {
-  const act = S.items.filter((i) => isActive(i) || ['expired', 'paused', 'queued'].includes(i.st)).slice(0, 6);
+  const act = S.items.filter((i) => isLive(i) || ['expired', 'paused', 'queued'].includes(i.st)).slice(0, 6);
   const rec = S.items.filter((i) => i.st === 'done').sort((a, b) => (b.finished || 0) - (a.finished || 0)).slice(0, 5);
   const tt = S.totals;
   return `<div class="vh"><h3>${t('home')}</h3><span class="sp"></span><button class="btn" data-go="downloads">${t('allDl')}</button><button class="btn pri" data-act="addDialog">${svg('plus')}${t('newDl')}</button></div>
@@ -405,7 +409,7 @@ function home() {
         <div class="t"><b class="ltr">${esc(it.name)}</b><span class="mono" data-f="line">${esc(line(it))}</span></div>${segsHTML(it)}</div>
         <span style="display:flex;gap:4px">${it.st === 'expired' ? `<button class="btn" data-pick="${it.id}">${svg('refresh')}${t('resume')}</button>`
           : it.st === 'paused' ? `<button class="btn" data-resume="${it.id}">${svg('play')}${t('resume')}</button>`
-          : `<button class="btn ghost" data-pause="${it.id}" aria-label="${t('pause')}" title="${t('pause')}">${svg('pause')}</button>`}<button class="btn ghost" data-cancel="${it.id}" aria-label="${t('cancelDl')}" title="${t('cancelDl')}">${svg('x')}</button></span></div>`).join('')}</div>`
+          : `<button class="btn ghost" data-pause="${it.id}" aria-label="${t('pause')}" title="${t('pause')}">${svg('pause')}</button>`}${canWatch(it) ? `<button class="btn ghost" data-watch="${it.id}" aria-label="${t('watch')}" title="${t('watch')}">${svg('watch')}</button>` : ''}<button class="btn ghost" data-cancel="${it.id}" aria-label="${t('cancelDl')}" title="${t('cancelDl')}">${svg('x')}</button></span></div>`).join('')}</div>`
       : `<div class="empty"><b>${t('nothingActive')}</b>${t('nothingActiveSub')}</div>`}</div>
     <div class="card"><h4>${t('today')}</h4><div class="stats">
       <div class="stat"><small>${t('downloaded')}</small><b data-live="todayBytes">${fmtB(tt.todayBytes || 0)}</b></div><div class="stat"><small>${t('filesDone')}</small><b data-live="todayFiles">${tt.todayFiles || 0}</b></div>
@@ -446,12 +450,12 @@ function downloads(title) {
 }
 function detail(it) {
   const head = `<div class="dt"><span class="fi ${cat(it)}">${icon(it)}</span><b class="ltr">${esc(it.name)}</b>${pill(it)}<span class="sp"></span>
-    ${it.st === 'done' ? `<button class="btn" data-open="${it.id}">${svg('open')}${t('openF')}</button>` : ''}<button class="btn ghost" data-folder="${it.id}">${svg('folder')}${t('folder')}</button></div>`;
+    ${canWatch(it) ? `<button class="btn pri" data-watch="${it.id}">${svg('watch')}${t('watch')}</button>` : ''}${it.st === 'done' ? `<button class="btn" data-open="${it.id}">${svg('open')}${t('openF')}</button>` : ''}<button class="btn ghost" data-folder="${it.id}">${svg('folder')}${t('folder')}</button></div>`;
   let body = '';
   if (it.torrent) {
     const only = it.only;
     body = `${segsHTML(it)}<div class="cmap-l"><span>${t('pieces')}: ${it.files.length}</span><span class="mono" data-f="line">${esc(line(it))}</span></div>
-      ${it.files.length ? `<div class="box"><b style="color:var(--ink)">${t('choose')}</b><div class="tfiles">${it.files.map((f) => `<label><input type="checkbox" data-tf="${f.idx}" ${!only || only.includes(f.idx) ? 'checked' : ''}><span class="n ltr">${esc(f.path)}</span><span class="c mono">${fmtB(f.size)}</span></label>`).join('')}</div></div>` : ''}`;
+      ${it.files.length ? `<div class="box"><b style="color:var(--ink)">${t('choose')}</b><div class="tfiles">${it.files.map((f) => `<label><input type="checkbox" data-tf="${f.idx}" ${!only || only.includes(f.idx) ? 'checked' : ''}><span class="n ltr">${esc(f.path)}</span><span class="c mono">${fmtB(f.size)}</span>${canWatch(it) && MEDIA.test(f.path) ? `<button class="btn ghost" data-watch="${it.id}" data-file="${f.idx}" aria-label="${t('watch')}" title="${t('watch')}">${svg('watch')}</button>` : ''}</label>`).join('')}</div></div>` : ''}`;
   } else if (it.cells && it.cells.length > 1) {
     const n = it.cells.length;
     body = `<div class="cmap" data-f="cmap" style="grid-template-columns:repeat(${n},1fr)">${it.cells.map((c) => `<span class="${c >= 1 ? 'ok' : ''}"><i style="width:${c * 100}%"></i></span>`).join('')}</div>
@@ -464,7 +468,8 @@ function detail(it) {
   if (it.st === 'failed') body += `<div class="box bad"><span><b>${t('failedBox')}</b> ${esc(it.err || '')}</span><div class="row2"><button class="btn" data-resume="${it.id}">${svg('refresh')}${t('retry')}</button></div></div>`;
   if (it.st === 'done') body += `<div class="box good"><span><b>${t('doneBox')}</b> ${it.sha ? t('doneSha') : ''}</span></div>`;
   if (it.st === 'scheduled') body += `<div class="box"><span>${t('schedBox')}</span></div>`;
-  const ctl = isActive(it) || it.st === 'queued' ? `<button class="btn" data-pause="${it.id}">${svg('pause')}${t('pause')}</button>` : ['paused', 'scheduled'].includes(it.st) ? `<button class="btn" data-resume="${it.id}">${svg('play')}${t('resume')}</button>` : '';
+  if (it.st === 'offline') body += `<div class="box warn"><span><b>${t('st_offline')}.</b> ${t('offlineBox')}</span></div>`;
+  const ctl = isLive(it) || it.st === 'queued' ? `<button class="btn" data-pause="${it.id}">${svg('pause')}${t('pause')}</button>` : ['paused', 'scheduled'].includes(it.st) ? `<button class="btn" data-resume="${it.id}">${svg('play')}${t('resume')}</button>` : '';
   return `<div class="detail"><div>${head}${body}</div><div><dl class="kv">
     <dt>${t('server')}</dt><dd class="ltr">${esc(it.host || '—')}</dd><dt>${t('savedIn')}</dt><dd class="ltr">${esc(it.path || '—')}</dd>
     <dt>${t('link')}</dt><dd class="ltr">${esc(it.url)}</dd><dt>${t('size')}</dt><dd class="mono">${fmtB(it.size)}</dd>
@@ -655,6 +660,7 @@ document.addEventListener('click', (e) => {
   if (d.cancel) return cancelDialog(+d.cancel);
   if (d.rm) { post({ t: 'remove', id: +d.rm, delete: d.del === '1' }); closeModal(); return; }
   if (d.open) return post({ t: 'open', id: +d.open });
+  if (d.watch) { e.preventDefault(); return post({ t: 'watch', id: +d.watch, file: d.file != null ? +d.file : null }); }
   if (d.folder) return post({ t: 'folder', id: +d.folder });
   if (d.refresh) return post({ t: 'refreshLink', id: +d.refresh });
   if (d.replace) { const u = ($('#newUrl') || {}).value || ''; if (u.trim()) post({ t: 'replaceUrl', id: +d.replace, url: u.trim() }); return; }

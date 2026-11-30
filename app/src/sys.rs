@@ -57,6 +57,27 @@ pub fn open_path(p: &Path) {
     }
 }
 
+/// VLC, which plays any format from a link while the file is still downloading.
+pub fn find_player() -> Option<PathBuf> {
+    use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
+    let mut cands = Vec::new();
+    for root in [HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER] {
+        let mut buf = [0u16; 520];
+        let mut sz = (buf.len() * 2) as u32;
+        let ok = unsafe { RegGetValueW(root, w!("SOFTWARE\\VideoLAN\\VLC"), w!("InstallDir"), RRF_RT_REG_SZ, None, Some(buf.as_mut_ptr() as *mut c_void), Some(&mut sz)).0 == 0 };
+        if ok {
+            let n = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
+            cands.push(PathBuf::from(String::from_utf16_lossy(&buf[..n])).join("vlc.exe"));
+        }
+    }
+    for v in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"] {
+        if let Some(p) = std::env::var_os(v) {
+            cands.push(PathBuf::from(p).join("VideoLAN").join("VLC").join("vlc.exe"));
+        }
+    }
+    cands.into_iter().find(|p| p.is_file())
+}
+
 /// Explorer with the file selected (the `.part` while it is still downloading, or the folder itself when the file is gone).
 /// Uses the shell API, not `explorer /select,`: std quotes the whole argument when the path has a space,
 /// and Explorer then ignores it and opens Documents.

@@ -300,6 +300,30 @@ impl App {
                     sys::open_path(&p);
                 }
             }
+            UiMsg::Watch { id, file } => {
+                let it = self.engine().items().into_iter().find(|i| i.id == id)?;
+                if matches!(it.state, JobState::Paused | JobState::Failed(_)) {
+                    self.send(Command::Resume(id));
+                }
+                let url = self.engine().stream_url(id, file)?;
+                let name = if it.kind == engine::queue::ItemKind::Torrent {
+                    let f = file.unwrap_or_else(|| engine::stream::pick_torrent_file(&it));
+                    it.files.iter().find(|x| x.idx == f).map(|x| x.path.clone()).unwrap_or(it.name.clone())
+                } else {
+                    it.name.clone()
+                };
+                if let Some(vlc) = sys::find_player() {
+                    let title = name.rsplit(['/', '\\']).next().unwrap_or(&name).to_string();
+                    let _ = std::process::Command::new(vlc).arg(&url).arg(format!(":meta-title={title}")).spawn();
+                    return Some("kdm.toast('watchOpening')".into());
+                }
+                if engine::stream::browser_plays(&name) {
+                    sys::open_path(std::path::Path::new(&url));
+                    return Some("kdm.toast('watchBrowser')".into());
+                }
+                sys::open_path(std::path::Path::new("https://www.videolan.org/vlc/"));
+                return Some("kdm.toast('needVlc')".into());
+            }
             UiMsg::Folder { id } => {
                 if let Some(p) = self.item_path(id) {
                     sys::show_in_folder(&p);

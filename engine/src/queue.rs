@@ -220,6 +220,7 @@ pub struct Engine {
     items: Arc<Mutex<Vec<Item>>>,
     settings: Arc<Mutex<Settings>>,
     task: tokio::task::JoinHandle<()>,
+    stream: Option<crate::stream::Server>,
 }
 
 /// Cheap, cloneable access to a running engine for other tasks and threads.
@@ -253,7 +254,7 @@ impl Engine {
             .unwrap_or_default();
         let mut items = saved.items;
         for it in &mut items {
-            if matches!(it.state, JobState::Running | JobState::Probing | JobState::Verifying | JobState::Extracting) {
+            if matches!(it.state, JobState::Running | JobState::WaitingNetwork | JobState::Probing | JobState::Verifying | JobState::Extracting) {
                 it.state = JobState::Queued;
             }
         }
@@ -269,6 +270,7 @@ impl Engine {
             upnp: settings.upnp,
             download_bps: settings.speed_limit,
         }));
+        let stream = crate::stream::start(items.clone(), torrents.clone()).ok();
         let actor = Actor {
             torrents,
             data_dir,
@@ -284,7 +286,7 @@ impl Engine {
             shutting_down: false,
         };
         let task = tokio::spawn(actor.run(rx));
-        (Engine { tx, items, settings: shared_settings, task }, ui_rx)
+        (Engine { tx, items, settings: shared_settings, task, stream }, ui_rx)
     }
 
     pub fn send(&self, cmd: Command) {
@@ -297,6 +299,12 @@ impl Engine {
 
     pub fn settings(&self) -> Settings {
         self.settings.lock().unwrap().clone()
+    }
+
+    /// Local address a player can open to watch item `id` while it downloads (`file` = torrent file index).
+    pub fn stream_url(&self, id: DownloadId, file: Option<usize>) -> Option<String> {
+        let it = self.items.lock().unwrap().iter().find(|i| i.id == id).cloned()?;
+        Some(self.stream.as_ref()?.url(&it, file))
     }
 
     /// Stop every running job (they stay resumable), save, and end the actor.
@@ -547,7 +555,7 @@ impl Actor {
 
     fn pause(&mut self, id: DownloadId) {
         match self.state_of(id) {
-            Some(JobState::Queued | JobState::Scheduled | JobState::Running | JobState::Probing) => {
+            Some(JobState::Queued | JobState::Scheduled | JobState::Running | JobState::WaitingNetwork | JobState::Probing) => {
                 self.set_state(id, JobState::Paused);
                 if let Some(c) = self.running.get(&id) {
                     c.cancel();
@@ -626,7 +634,7 @@ impl Actor {
             if open && st == JobState::Scheduled {
                 self.set_state(id, JobState::Queued);
                 changed = true;
-            } else if !open && sched && matches!(st, JobState::Queued | JobState::Running | JobState::Probing) {
+            } else if !open && sched && matches!(st, JobState::Queued | JobState::Running | JobState::WaitingNetwork | JobState::Probing) {
                 self.set_state(id, JobState::Scheduled);
                 if let Some(c) = self.running.get(&id) {
                     c.cancel();
@@ -794,10 +802,26 @@ async fn job_task(
     }
     let result = async {
         let headers = to_headers(&item.headers);
-        let client = reqwest::Client::new();
-        let info = tokio::select! {
-            r = probe(&client, &item.url, &headers) => r?,
-            _ = cancel.cancelled() => return Ok(Outcome::Cancelled),
+        let client = reqwest::Client::builder().connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(60)).build()?;
+        let info = loop {
+            let r = tokio::select! {
+                r = probe(&client, &item.url, &headers) => r,
+                _ = cancel.cancelled() => return Ok(Outcome::Cancelled),
+            };
+            match r {
+                Err(EngineError::Http(e)) => {
+                    let host = crate::net::host_of(&item.url);
+                    if crate::net::online(host.clone()).await {
+                        return Err(EngineError::Http(e));
+                    }
+                    let _ = ev_tx.try_send(Event::State { id, state: JobState::WaitingNetwork });
+                    if !crate::net::wait_online(host, &cancel).await {
+                        return Ok(Outcome::Cancelled);
+                    }
+                    let _ = ev_tx.try_send(Event::State { id, state: JobState::Probing });
+                }
+                r => break r?,
+            }
         };
         let resumable = !item.path.as_os_str().is_empty() && part_path(&item.path).exists();
         let path = if resumable {

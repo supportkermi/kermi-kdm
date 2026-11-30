@@ -55,6 +55,41 @@ impl Plan {
         Some(self.segs.len() - 1)
     }
 
+    /// Index of the segment whose `start..end` holds byte `x`.
+    pub fn seg_at(&self, x: u64) -> Option<usize> {
+        self.segs.iter().position(|s| s.start <= x && x < s.end)
+    }
+
+    /// How many bytes from `x` on are already written without a gap (0 when byte `x` is missing).
+    pub fn avail(&self, x: u64) -> u64 {
+        let mut at = x;
+        while let Some(i) = self.seg_at(at) {
+            let s = self.segs[i];
+            if at >= s.pos {
+                break;
+            }
+            at = s.pos;
+            if s.pos < s.end {
+                break;
+            }
+        }
+        at - x
+    }
+
+    /// Cut segment `i` at `at` (64 KiB aligned down, but past its write position): it keeps `pos..at`,
+    /// a new free segment takes `at..end`. Returns the new index, or `None` when there is no room.
+    pub fn split_at(&mut self, i: usize, at: u64) -> Option<usize> {
+        let s = self.segs[i];
+        let aligned = at / ALIGN * ALIGN;
+        let at = if aligned > s.pos { aligned } else { at };
+        if at <= s.pos || at >= s.end {
+            return None;
+        }
+        self.segs[i].end = at;
+        self.segs.push(Segment { start: at, end: s.end, pos: at });
+        Some(self.segs.len() - 1)
+    }
+
     pub fn done(&self) -> bool {
         self.segs.iter().all(|s| s.pos >= s.end)
     }
@@ -133,6 +168,34 @@ mod tests {
         }
         assert!(p.done());
         assert_eq!(p.remaining(), 0);
+    }
+
+    #[test]
+    fn avail_follows_finished_segments() {
+        let mut p = Plan::new(4 * MIB, 4, MIB); // four 1 MiB segments
+        p.segs[0].pos = p.segs[0].end; // first fully written
+        p.segs[1].pos = p.segs[1].start + 1000; // second partly
+        assert_eq!(p.avail(0), MIB + 1000);
+        assert_eq!(p.avail(MIB / 2), MIB / 2 + 1000);
+        assert_eq!(p.avail(MIB + 1000), 0);
+        assert_eq!(p.avail(3 * MIB), 0);
+        for s in &mut p.segs {
+            s.pos = s.end;
+        }
+        assert_eq!(p.avail(0), 4 * MIB);
+        assert_eq!(p.avail(4 * MIB), 0);
+    }
+
+    #[test]
+    fn split_at_keeps_coverage() {
+        let mut p = Plan::new(8 * MIB, 1, MIB);
+        p.segs[0].pos = 100;
+        let j = p.split_at(0, 5 * MIB + 7).unwrap();
+        assert_eq!(p.segs[0].end, 5 * MIB);
+        assert_eq!(p.segs[j], Segment { start: 5 * MIB, end: 8 * MIB, pos: 5 * MIB });
+        assert!(covers(&p));
+        assert_eq!(p.split_at(0, 50), None, "before the write position");
+        assert_eq!(p.split_at(j, 8 * MIB), None, "at the end");
     }
 
     #[test]

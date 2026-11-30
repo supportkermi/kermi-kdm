@@ -6,6 +6,8 @@ use crate::plan::Plan;
 use crate::probe::RemoteInfo;
 use crate::retry::RetryPolicy;
 use crate::state::{self, Sidecar};
+use crate::stream::{self as streams, Source};
+use crate::net;
 use crate::{DownloadId, EngineError, Event, JobState};
 use futures_util::StreamExt;
 use reqwest::header::{self, HeaderMap};
@@ -14,9 +16,10 @@ use std::fs::{File, OpenOptions};
 use std::io::{Read, Write};
 use std::os::windows::fs::FileExt;
 use std::path::{Path, PathBuf};
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU16, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
 use url::Url;
@@ -24,6 +27,14 @@ use url::Url;
 pub const MIN_SEG: u64 = 1 << 20;
 const PIECE: usize = 256 * 1024;
 const GIB4: u64 = 4 * (1 << 30);
+/// Watching while downloading: connections take pieces of this size right after the player's position,
+const CH: u64 = 512 * 1024;
+/// up to this far ahead of it,
+const AHEAD: u64 = 48 << 20;
+/// and at least this many are pulled over when the player has to wait.
+const WIN: usize = 4;
+/// A connection this close below a byte counts as already working on it.
+const NEAR: u64 = 256 * 1024;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum HashKind {
@@ -117,6 +128,8 @@ enum Fail {
     Busy,
     /// Stop the whole download.
     Fatal(EngineError),
+    /// A player needs bytes elsewhere: leave this segment (it stays resumable) and take the next job.
+    Yield,
 }
 
 fn classify(status: u16) -> Fail {
@@ -130,7 +143,8 @@ fn classify(status: u16) -> Fail {
 
 fn client() -> Result<reqwest::Client, EngineError> {
     // HTTP/1.1 only: over HTTP/2 all "connections" would share one TCP stream and gain nothing.
-    Ok(reqwest::Client::builder().http1_only().connect_timeout(Duration::from_secs(20)).build()?)
+    // The read timeout ends connections that went silent when the internet dropped; without it they hang forever.
+    Ok(reqwest::Client::builder().http1_only().connect_timeout(Duration::from_secs(20)).read_timeout(Duration::from_secs(60)).build()?)
 }
 
 async fn sleep_or_cancel(d: Duration, cancel: &CancellationToken) -> bool {
@@ -205,6 +219,69 @@ pub(crate) fn finish(job: &Job, part: &Path, events: &mpsc::Sender<Event>) -> Re
 struct Shared {
     plan: Plan,
     busy: Vec<bool>,
+    /// Players reading the file now (one per stream connection, higher id = opened later); connections
+    /// that need work start right after them: waiting players first, the newest first (a seek opens a
+    /// new connection, and the player soon drops the old one).
+    readers: HashMap<u64, Reader>,
+    /// Segments whose connection should let go and come back for work near the player.
+    yield_req: HashSet<usize>,
+}
+
+struct Reader {
+    pos: u64,
+    blocked: bool,
+    at: Instant,
+}
+
+impl Shared {
+    /// Work for a connection right after a player: the waiting players first, then the others.
+    fn claim_ahead(&mut self) -> Option<usize> {
+        self.readers.retain(|_, r| r.at.elapsed() < Duration::from_secs(60));
+        let mut order: Vec<(bool, std::cmp::Reverse<u64>, u64)> = self.readers.iter().map(|(&id, r)| (!r.blocked, std::cmp::Reverse(id), r.pos)).collect();
+        order.sort();
+        order.into_iter().find_map(|(_, _, p)| self.piece_after(p))
+    }
+
+    /// The next piece after `p` that nobody works on: cut it out and take it.
+    fn piece_after(&mut self, p: u64) -> Option<usize> {
+        let Shared { plan, busy, .. } = self;
+        let stop = plan.size.min(p.saturating_add(AHEAD));
+        let mut x = p;
+        for _ in 0..512 {
+            if x >= stop {
+                return None;
+            }
+            let a = plan.avail(x);
+            if a > 0 {
+                x += a;
+                continue;
+            }
+            let mut i = plan.seg_at(x)?;
+            if x >= plan.segs[i].pos + NEAR {
+                // this segment's connection is far below x: a new piece starts at x
+                if let Some(j) = plan.split_at(i, x) {
+                    busy.push(false);
+                    i = j;
+                }
+            }
+            if busy[i] {
+                // a connection is right here: leave it one piece and look after it
+                let cut = plan.segs[i].pos + CH;
+                if plan.segs[i].end > cut + NEAR && plan.split_at(i, cut).is_some() {
+                    busy.push(false);
+                }
+                x = plan.segs[i].end;
+                continue;
+            }
+            let from = plan.segs[i].pos;
+            if plan.segs[i].end > from + CH + NEAR && plan.split_at(i, from + CH).is_some() {
+                busy.push(false);
+            }
+            busy[i] = true;
+            return Some(i);
+        }
+        None
+    }
 }
 
 struct Ctx {
@@ -217,6 +294,50 @@ struct Ctx {
     active: AtomicU16,
     bytes: AtomicU64,
     cancel: CancellationToken,
+    events: mpsc::Sender<Event>,
+    /// Connections sitting out an internet outage.
+    waiting: AtomicU16,
+}
+
+impl Source for Ctx {
+    fn size(&self) -> Option<u64> {
+        Some(self.shared.lock().unwrap().plan.size)
+    }
+
+    fn avail(&self, x: u64) -> u64 {
+        self.shared.lock().unwrap().plan.avail(x)
+    }
+
+    fn reading(&self, rid: u64, x: u64) {
+        self.shared.lock().unwrap().readers.insert(rid, Reader { pos: x, blocked: false, at: Instant::now() });
+    }
+
+    fn gone(&self, rid: u64) {
+        self.shared.lock().unwrap().readers.remove(&rid);
+    }
+
+    /// A player waits at `off`: unless enough connections already work right after it, pull the ones
+    /// farthest away over (they let go of their segment and claim the next piece after the player).
+    fn focus(&self, rid: u64, off: u64) {
+        let mut s = self.shared.lock().unwrap();
+        s.readers.insert(rid, Reader { pos: off, blocked: true, at: Instant::now() });
+        let Shared { plan, busy, yield_req, readers } = &mut *s;
+        // connections working on the next few MiB count; ones far ahead do not help the player now
+        let span = 8 * CH;
+        let live: Vec<usize> = (0..plan.segs.len()).filter(|&k| busy[k] && plan.segs[k].remaining() > 0).collect();
+        let near_to = |k: usize, p: u64| plan.segs[k].pos + NEAR > p && plan.segs[k].pos < p.saturating_add(span);
+        let near = live.iter().filter(|&&k| near_to(k, off)).count();
+        if near >= WIN {
+            return;
+        }
+        // never take connections from a newer player (a seek): it gets bytes in bursts, so it is not
+        // always marked waiting, but it still needs them
+        let newer: Vec<u64> = readers.iter().filter(|&(&r, rd)| r > rid && rd.at.elapsed() < Duration::from_secs(5)).map(|(_, rd)| rd.pos).collect();
+        let mut far: Vec<usize> = live.into_iter().filter(|&k| !near_to(k, off) && !newer.iter().any(|&p| near_to(k, p))).collect();
+        far.sort_by_key(|&k| std::cmp::Reverse(plan.segs[k].pos.abs_diff(off)));
+        yield_req.clear();
+        yield_req.extend(far.into_iter().take(WIN - near));
+    }
 }
 
 /// Run until every segment is written. `plan` may come from a resume sidecar.
@@ -240,12 +361,15 @@ pub(crate) async fn parallel(
         meta,
         client: client()?,
         file,
-        shared: Mutex::new(Shared { plan, busy: vec![false; n] }),
+        shared: Mutex::new(Shared { plan, busy: vec![false; n], readers: HashMap::new(), yield_req: HashSet::new() }),
         limiter,
         active: AtomicU16::new(0),
         bytes: AtomicU64::new(0),
         cancel: cancel.child_token(),
+        events: events.clone(),
+        waiting: AtomicU16::new(0),
     });
+    streams::register(job.id, ctx.clone());
     let ticker = tokio::spawn(tick(ctx.clone(), events.clone()));
     let mut set = tokio::task::JoinSet::new();
     for _ in 0..job.conns.max(1) {
@@ -260,6 +384,7 @@ pub(crate) async fn parallel(
     }
     ticker.abort();
     let _ = ticker.await; // it holds the file open until it is really gone
+    streams::unregister(job.id);
     send_progress(&ctx, events, 0);
     save_sidecar(&ctx);
     if cancel.is_cancelled() {
@@ -325,9 +450,14 @@ fn save_sidecar(ctx: &Ctx) {
 /// Take a free segment, or steal half of the biggest one.
 fn claim(ctx: &Ctx) -> Option<usize> {
     let mut s = ctx.shared.lock().unwrap();
-    let Shared { plan, busy } = &mut *s;
+    if let Some(i) = s.claim_ahead() {
+        s.yield_req.remove(&i);
+        return Some(i);
+    }
+    let Shared { plan, busy, yield_req, .. } = &mut *s;
     if let Some(i) = (0..plan.segs.len()).find(|&i| !busy[i] && plan.segs[i].remaining() > 0) {
         busy[i] = true;
+        yield_req.remove(&i);
         return Some(i);
     }
     let i = plan.steal()?;
@@ -366,10 +496,27 @@ async fn segment(ctx: &Ctx, i: usize) -> Result<(), Option<EngineError>> {
             attempt = 0; // progress was made, so the connection is fine
         }
         match fail {
+            Fail::Yield => return Ok(()),
             Fail::Fatal(e) => return Err(Some(e)),
             // Another connection keeps the download alive: this one leaves, so the server gets fewer.
             Fail::Busy if ctx.active.load(Ordering::Relaxed) > 1 => return Err(None),
             Fail::Busy | Fail::Retry(_) => {
+                let host = net::host_of(&ctx.job.url);
+                if !net::online(host.clone()).await {
+                    // Offline: wait for the connection without using up the retries.
+                    if ctx.waiting.fetch_add(1, Ordering::SeqCst) == 0 {
+                        let _ = ctx.events.try_send(Event::State { id: ctx.job.id, state: JobState::WaitingNetwork });
+                    }
+                    let back = net::wait_online(host, &ctx.cancel).await;
+                    if ctx.waiting.fetch_sub(1, Ordering::SeqCst) == 1 && back {
+                        let _ = ctx.events.try_send(Event::State { id: ctx.job.id, state: JobState::Running });
+                    }
+                    if !back {
+                        return Err(None);
+                    }
+                    attempt = 0;
+                    continue;
+                }
                 let Some(d) = ctx.job.retry.delay(attempt) else {
                     let why = if let Fail::Retry(w) = fail { w } else { "server busy".into() };
                     return Err(Some(EngineError::Other(why)));
@@ -436,9 +583,13 @@ async fn fetch(ctx: &Ctx, i: usize) -> Result<(), Fail> {
             let mut s = ctx.shared.lock().unwrap();
             let seg = &mut s.plan.segs[i];
             seg.pos = (seg.pos + n as u64).min(seg.end);
+            let full = seg.pos >= seg.end;
             ctx.bytes.fetch_add(n as u64, Ordering::Relaxed);
-            if seg.pos >= seg.end {
+            if full {
                 return Ok(()); // our end may have moved closer after a steal
+            }
+            if s.yield_req.remove(&i) {
+                return Err(Fail::Yield);
             }
         }
     }
@@ -464,10 +615,45 @@ async fn single(
     cancel: &CancellationToken,
 ) -> Result<Outcome, EngineError> {
     let client = client()?;
+    let src = Arc::new(Linear { size, done: AtomicU64::new(0) });
+    streams::register(job.id, src.clone());
+    let r = single_loop(job, size, part, limiter, events, cancel, &client, &src).await;
+    streams::unregister(job.id);
+    r
+}
+
+/// A plain stream fills the file from the front.
+struct Linear {
+    size: Option<u64>,
+    done: AtomicU64,
+}
+
+impl Source for Linear {
+    fn size(&self) -> Option<u64> {
+        self.size
+    }
+    fn avail(&self, x: u64) -> u64 {
+        self.done.load(Ordering::Relaxed).saturating_sub(x)
+    }
+    fn focus(&self, _: u64, _: u64) {}
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn single_loop(
+    job: &Job,
+    size: Option<u64>,
+    part: &Path,
+    limiter: Arc<Limiter>,
+    events: &mpsc::Sender<Event>,
+    cancel: &CancellationToken,
+    client: &reqwest::Client,
+    src: &Linear,
+) -> Result<Outcome, EngineError> {
     let mut attempt = 0;
     loop {
         let mut file = File::create(part)?;
         let mut done = 0u64;
+        src.done.store(0, Ordering::Relaxed);
         let r: Result<(), Fail> = async {
             let resp = tokio::select! {
                 r = client.get(job.url.clone()).headers(job.headers.clone()).send() => r.map_err(|e| Fail::Retry(e.to_string()))?,
@@ -487,6 +673,7 @@ async fn single(
                 limiter.take(c.len()).await;
                 file.write_all(&c).map_err(|e| Fail::Fatal(e.into()))?;
                 done += c.len() as u64;
+                src.done.store(done, Ordering::Relaxed);
                 if last.elapsed() >= Duration::from_millis(250) {
                     let speed = ((done - last_done) as f64 / last.elapsed().as_secs_f64()) as u64;
                     let _ = events.try_send(Event::Progress { id: job.id, done, size, speed, conns: 1 });
@@ -510,7 +697,17 @@ async fn single(
                 return Ok(Outcome::Done);
             }
             Err(Fail::Fatal(e)) => return Err(e),
-            Err(Fail::Busy) | Err(Fail::Retry(_)) => {
+            Err(Fail::Busy) | Err(Fail::Retry(_)) | Err(Fail::Yield) => {
+                let host = net::host_of(&job.url);
+                if !net::online(host.clone()).await {
+                    let _ = events.try_send(Event::State { id: job.id, state: JobState::WaitingNetwork });
+                    if !net::wait_online(host, cancel).await {
+                        return Ok(Outcome::Cancelled);
+                    }
+                    let _ = events.try_send(Event::State { id: job.id, state: JobState::Running });
+                    attempt = 0;
+                    continue;
+                }
                 let Some(d) = job.retry.delay(attempt) else {
                     return Err(EngineError::Other("download kept failing".into()));
                 };
