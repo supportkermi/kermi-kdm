@@ -120,15 +120,28 @@ html[dir="ltr"] .qa .field::placeholder { text-align: left; }
 .rf:hover .acts { opacity: 1; }
 .grp { font-size: 12px; color: var(--muted); margin: 6px 0 2px; font-weight: 600; }
 /* downloads */
+.ck { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--muted); display: inline-grid; place-items: center; cursor: pointer; flex: none; transition: background .12s, border-color .12s; }
+.ck:hover { border-color: var(--acc); }
+.ck[aria-checked="true"], .ck[aria-checked="mixed"] { background: var(--acc); border-color: var(--acc); }
+.ck[aria-checked="true"]::after { content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.ck[aria-checked="mixed"]::after { content: ""; width: 8px; height: 2px; background: #fff; border-radius: 1px; }
+.row.ckd { background: color-mix(in srgb, var(--acc) 8%, transparent); }
+.dcard.ckd { border-color: color-mix(in srgb, var(--acc) 60%, transparent); }
+.selc { font-weight: 600; font-size: 13px; padding: 0 6px; }
+.btn.warn { color: var(--bad, #ef5b5b); }
 .tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--field); border-radius: var(--r2); padding: 0 10px; color: var(--muted); width: 230px; }
 .search input { border: 0; background: none; color: var(--ink); font: 13px var(--f-b); padding: 6px 0; width: 100%; outline: none; }
 .seg-tog { display: flex; border: 1px solid var(--line); border-radius: var(--r2); overflow: hidden; }
 .seg-tog button { background: none; border: 0; color: var(--muted); padding: 5px 9px; cursor: pointer; display: grid; place-items: center; }
 .seg-tog button[aria-pressed="true"] { background: var(--surf2); color: var(--ink); }
-.dl-split { display: grid; grid-template-rows: minmax(120px, 1fr) auto; gap: 12px; min-height: 0; flex: 1; }
+.dl-split { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; min-height: 0; flex: 1; }
+.dl-split > #detail { max-height: min(300px, 34vh); overflow: auto; }
+.dl-split > .tbl, .dl-split > .cards { min-height: 0; overflow-y: auto; scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--acc) 55%, transparent) transparent; }
+@media (max-height: 700px) { .dl-split > #detail { max-height: 26vh; } .row { height: 40px; } }
+@media (max-width: 1100px) { .dl-split .th, .dl-split .row { grid-template-columns: 20px 34px minmax(0, 1fr) 62px 80px 82px 46px 88px; gap: 8px; } }
 .tbl { border: 1px solid var(--line); border-radius: var(--r); overflow: auto; background: var(--surf); }
-.th, .row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 86px 150px 96px 70px 110px; gap: 12px; align-items: center; padding: 0 12px; }
+.th, .row { display: grid; grid-template-columns: 20px 34px minmax(0, 1fr) 86px 150px 96px 70px 110px; gap: 12px; align-items: center; padding: 0 12px; }
 .th { height: 34px; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--pop); z-index: 1; }
 .row { height: 46px; font-size: 13px; cursor: pointer; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; text-align: start; font-family: inherit; width: 100%; }
 .row:last-child { border-bottom: 0; }
@@ -281,7 +294,7 @@ const T = {
     dlSect: 'التحميل', connsPer: 'اتصالات لكل ملف', connsSub: 'من 1 لـ 32', parallel: 'تحميلات في نفس الوقت', limit: 'حد السرعة (MB/s)', limitSub: '0 = من غير حد', dlDir: 'مجلد التحميلات', browse: 'اختيار',
     extract: 'فك الضغط تلقائياً', extractSub: 'zip و 7z، في فولدر باسم الملف', ratioS: 'نسبة الرفع في التورنت', ratioSub: 'يوقف الرفع بعد ما يرفع قد الحجم × النسبة',
     behave: 'التصرف', clip: 'مراقبة الحافظة', clipSub: 'لما تنسخ لينك تحميل يظهرلك اقتراح', tray: 'الإغلاق للـ tray', traySub: 'زرار X يخفي البرنامج بس', startup: 'يشتغل مع الويندوز', lang: 'اللغة', skin: 'الشكل', save: 'حفظ', saved: 'اتحفظ',
-    cancelDl: 'إلغاء التحميل', cancelT: 'إلغاء التحميل؟', cancelText: 'التحميل هيقف والجزء اللي اتحمّل هيتمسح.', keepIt: 'لأ، كمّل', upToDate: 'عندك آخر نسخة', updFail: 'مقدرناش نوصل لسيرفر التحديثات، جرّب تاني بعدين', updTitle: 'فيه نسخة جديدة من KDM', updWhatsNew: 'الجديد', updNow: 'حدّث دلوقتي', updLater: 'فكّرني بعدين', updDownloading: 'بيحمّل التحديث…', updErr: 'التحديث مكملش', wnTitle: 'الجديد في KDM', ok: 'تمام', updSect: 'التحديثات والإكستنشن', curVer: 'النسخة الحالية', checkUpd: 'شوف لو فيه تحديث', extT: 'إكستنشن المتصفح', extSub: 'عشان التحميلات تتبعت لـ KDM من Edge أو Chrome', extInstall: 'ثبّت الإكستنشن', extStepsT: 'تثبيت الإكستنشن (مرة واحدة بس)', extS1: 'في صفحة الإكستنشنز اللي اتفتحت، شغّل "Developer mode".', extS2: 'دوس "Load unpacked".', extS3: 'اختار الفولدر ده (اتفتحلك كمان):', themeTitle: 'اختار شكل KDM', themeSub: 'تقدر تغيّره بعدين من الإعدادات.', th_midnight: 'غامق بلمسة بنفسجي وسماوي', th_graphite: 'رمادي هادي بلون أزرق واحد', th_daylight: 'فاتح ونضيف للشغل بالنهار', useTheme: 'استخدم الشكل ده', changeLook: 'غيّر الشكل', addTitle: 'تحميل جديد', addHelp: 'لينك في كل سطر. ينفع http أو https أو magnet أو لينك يوتيوب.', ytT: 'تحميل من يوتيوب', ytSub: 'اختار الصيغة والجودة. KDM هيفتكر اختيارك المرة الجاية.', ytFmt: 'صيغة يوتيوب', ytGo: 'حمّل', ytBusy: 'بنجهّز فيديو يوتيوب…', ytFailed: 'مقدرناش نجهّز فيديو يوتيوب. جرّب جودة تانية أو بعد شوية',  startNow: 'ابدأ دلوقتي', addPaused: 'ضيف متوقف', shaPh: 'بصمة SHA-256 (اختياري)', cancel: 'إلغاء',
+    cancelDl: 'إلغاء التحميل', cancelAll: 'إلغاء الكل', cancelSel: 'إلغاء المحدد', clearSel: 'شيل التحديد', selectedN: 'متحدد', selectOne: 'حدد التحميل ده', selectAll: 'حدد الكل', cancelManyT: 'إلغاء التحميلات المحددة؟', cancelAllT: 'إلغاء كل التحميلات اللي لسه مخلصتش؟', cancelManyText: 'هتقف والأجزاء اللي اتحمّلت منها هتتمسح. الملفات اللي خلصت مش هتتلمس.', nothingToCancel: 'مفيش تحميلات لسه مخلصتش تتلغي', cancelledN: 'تحميلات اتلغت:', cancelT: 'إلغاء التحميل؟', cancelText: 'التحميل هيقف والجزء اللي اتحمّل هيتمسح.', keepIt: 'لأ، كمّل', upToDate: 'عندك آخر نسخة', updFail: 'مقدرناش نوصل لسيرفر التحديثات، جرّب تاني بعدين', updTitle: 'فيه نسخة جديدة من KDM', updWhatsNew: 'الجديد', updNow: 'حدّث دلوقتي', updLater: 'فكّرني بعدين', updDownloading: 'بيحمّل التحديث…', updErr: 'التحديث مكملش', wnTitle: 'الجديد في KDM', ok: 'تمام', updSect: 'التحديثات والإكستنشن', curVer: 'النسخة الحالية', checkUpd: 'شوف لو فيه تحديث', extT: 'إكستنشن المتصفح', extSub: 'عشان التحميلات تتبعت لـ KDM من Edge أو Chrome', extInstall: 'ثبّت الإكستنشن', extStepsT: 'تثبيت الإكستنشن (مرة واحدة بس)', extS1: 'في صفحة الإكستنشنز اللي اتفتحت، شغّل "Developer mode".', extS2: 'دوس "Load unpacked".', extS3: 'اختار الفولدر ده (اتفتحلك كمان):', themeTitle: 'اختار شكل KDM', themeSub: 'تقدر تغيّره بعدين من الإعدادات.', th_midnight: 'غامق بلمسة بنفسجي وسماوي', th_graphite: 'رمادي هادي بلون أزرق واحد', th_daylight: 'فاتح ونضيف للشغل بالنهار', useTheme: 'استخدم الشكل ده', changeLook: 'غيّر الشكل', addTitle: 'تحميل جديد', addHelp: 'لينك في كل سطر. ينفع http أو https أو magnet أو لينك يوتيوب.', ytT: 'تحميل من يوتيوب', ytSub: 'اختار الصيغة والجودة. KDM هيفتكر اختيارك المرة الجاية.', ytFmt: 'صيغة يوتيوب', ytGo: 'حمّل', ytBusy: 'بنجهّز فيديو يوتيوب…', ytFailed: 'مقدرناش نجهّز فيديو يوتيوب. جرّب جودة تانية أو بعد شوية',  startNow: 'ابدأ دلوقتي', addPaused: 'ضيف متوقف', shaPh: 'بصمة SHA-256 (اختياري)', cancel: 'إلغاء',
     rmTitle: 'حذف التحميل', rmText: 'تشيله من القايمة بس، ولا تمسح الملف كمان؟', rmList: 'من القايمة بس', rmFile: 'امسح الملف كمان',
     badLink: 'مالقيتش لينك صالح', watch: 'شاهد الآن', watchOpening: 'بنفتح الفيديو في VLC… والتحميل مكمّل', watchBrowser: 'بنفتح الفيديو في المتصفح… والتحميل مكمّل', needVlc: 'الصيغة دي محتاجة برنامج VLC عشان تتفرج عليها وهي بتتحمّل. فتحنالك صفحة تحميله', offlineBox: 'النت قطع. التحميل مستني لحد ما يرجع، وهيكمّل لوحده من مكان ما وقف.', noLinkInClipboard: 'الحافظة مافيهاش لينك', dup: 'الملف ده موجود في القايمة', replaceRejected: 'اللينك الجديد لملف مختلف (الحجم أو النسخة مش زي بعض)', refreshNeedsExtension: 'التجديد التلقائي محتاج إكستنشن KDM في المتصفح', refreshing: 'بنفتح الصفحة في المتصفح ونلقط لينك جديد…', refreshFailed: 'مالقيناش لينك جديد. افتح الصفحة ودوس على لينك التحميل بنفسك، وKDM هيلقطه', extOn: 'الإكستنشن متصل', extOff: 'الإكستنشن مش متصل',
     allDone: 'كل التحميلات خلصت', afterIn: 'الجهاز هيعمل الإجراء خلال', sec: 'ثانية', stop: 'إلغاء', offerT: 'لقيت لينك في الحافظة', dl: 'حمّل', ignore: 'تجاهل', doneT: 'خلص', limited: 'وضع الألعاب شغال', gameAuto: 'وضع الألعاب: تلقائي', gameOff: 'وضع الألعاب مقفول', running_n: 'شغالين', queued_n: 'في الطابور', free: 'فاضل' },
@@ -303,12 +316,12 @@ const T = {
     dlSect: 'Downloading', connsPer: 'Connections per file', connsSub: '1 to 32', parallel: 'Downloads at once', limit: 'Speed limit (MB/s)', limitSub: '0 = no limit', dlDir: 'Downloads folder', browse: 'Browse',
     extract: 'Extract automatically', extractSub: 'zip and 7z, into a folder named after the file', ratioS: 'Torrent upload ratio', ratioSub: 'Stops seeding after uploading size × ratio',
     behave: 'Behaviour', clip: 'Watch the clipboard', clipSub: 'Offers to download links you copy', tray: 'Close to tray', traySub: 'The X button only hides KDM', startup: 'Start with Windows', lang: 'Language', skin: 'Look', save: 'Save', saved: 'Saved',
-    cancelDl: 'Cancel download', cancelT: 'Cancel this download?', cancelText: 'It stops and the downloaded part is deleted.', keepIt: 'No, keep it', upToDate: 'You have the latest version', updFail: 'Could not reach the update server. Try again later', updTitle: 'A new version of KDM is ready', updWhatsNew: "What's new", updNow: 'Update now', updLater: 'Remind me later', updDownloading: 'Downloading the update…', updErr: 'The update did not finish', wnTitle: "What's new in KDM", ok: 'OK', updSect: 'Updates & extension', curVer: 'Current version', checkUpd: 'Check for updates', extT: 'Browser extension', extSub: 'Sends downloads from Edge or Chrome to KDM', extInstall: 'Install the extension', extStepsT: 'Install the extension (once)', extS1: 'On the extensions page that opened, turn on "Developer mode".', extS2: 'Click "Load unpacked".', extS3: 'Pick this folder (it opened too):', themeTitle: 'Choose how KDM looks', themeSub: 'You can change it later in Settings.', th_midnight: 'Dark with violet and cyan', th_graphite: 'Calm grey with one blue accent', th_daylight: 'Light and clean for daytime', useTheme: 'Use this look', changeLook: 'Change look', addTitle: 'New download', addHelp: 'One link per line: http, https, magnet or a YouTube link.', ytT: 'Download from YouTube', ytSub: 'Pick the format and quality. KDM remembers it for next time.', ytFmt: 'YouTube format', ytGo: 'Download', ytBusy: 'Preparing the YouTube video…', ytFailed: 'Could not prepare the YouTube video. Try another quality or try again later',  startNow: 'Start now', addPaused: 'Add paused', shaPh: 'SHA-256 checksum (optional)', cancel: 'Cancel',
+    cancelDl: 'Cancel download', cancelAll: 'Cancel all', cancelSel: 'Cancel selected', clearSel: 'Clear selection', selectedN: 'selected', selectOne: 'Select this download', selectAll: 'Select all', cancelManyT: 'Cancel the selected downloads?', cancelAllT: 'Cancel every unfinished download?', cancelManyText: 'They stop and their downloaded parts are deleted. Finished files are not touched.', nothingToCancel: 'There are no unfinished downloads to cancel', cancelledN: 'Downloads cancelled:', cancelT: 'Cancel this download?', cancelText: 'It stops and the downloaded part is deleted.', keepIt: 'No, keep it', upToDate: 'You have the latest version', updFail: 'Could not reach the update server. Try again later', updTitle: 'A new version of KDM is ready', updWhatsNew: "What's new", updNow: 'Update now', updLater: 'Remind me later', updDownloading: 'Downloading the update…', updErr: 'The update did not finish', wnTitle: "What's new in KDM", ok: 'OK', updSect: 'Updates & extension', curVer: 'Current version', checkUpd: 'Check for updates', extT: 'Browser extension', extSub: 'Sends downloads from Edge or Chrome to KDM', extInstall: 'Install the extension', extStepsT: 'Install the extension (once)', extS1: 'On the extensions page that opened, turn on "Developer mode".', extS2: 'Click "Load unpacked".', extS3: 'Pick this folder (it opened too):', themeTitle: 'Choose how KDM looks', themeSub: 'You can change it later in Settings.', th_midnight: 'Dark with violet and cyan', th_graphite: 'Calm grey with one blue accent', th_daylight: 'Light and clean for daytime', useTheme: 'Use this look', changeLook: 'Change look', addTitle: 'New download', addHelp: 'One link per line: http, https, magnet or a YouTube link.', ytT: 'Download from YouTube', ytSub: 'Pick the format and quality. KDM remembers it for next time.', ytFmt: 'YouTube format', ytGo: 'Download', ytBusy: 'Preparing the YouTube video…', ytFailed: 'Could not prepare the YouTube video. Try another quality or try again later',  startNow: 'Start now', addPaused: 'Add paused', shaPh: 'SHA-256 checksum (optional)', cancel: 'Cancel',
     rmTitle: 'Remove download', rmText: 'Remove it from the list only, or delete the file too?', rmList: 'List only', rmFile: 'Delete the file too',
     badLink: 'No valid link found', watch: 'Watch now', watchOpening: 'Opening in VLC… the download keeps going', watchBrowser: 'Opening in your browser… the download keeps going', needVlc: 'This format needs VLC to play while it downloads. We opened its download page', offlineBox: 'The internet is down. The download waits and continues by itself from where it stopped.', noLinkInClipboard: 'The clipboard has no link', dup: 'That file is already in the list', replaceRejected: 'The new link is a different file (size or version differs)', refreshNeedsExtension: 'Automatic refresh needs the KDM browser extension', refreshing: 'Opening the page in your browser to catch a fresh link…', refreshFailed: 'No fresh link found. Open the page and click the download link yourself; KDM will catch it', extOn: 'Extension connected', extOff: 'Extension not connected',
     allDone: 'All downloads finished', afterIn: 'The PC acts in', sec: 's', stop: 'Cancel', offerT: 'Link found in the clipboard', dl: 'Download', ignore: 'Ignore', doneT: 'Finished', limited: 'Game mode is on', gameAuto: 'Game mode: auto', gameOff: 'Game mode off', running_n: 'running', queued_n: 'queued', free: 'free' },
 };
-const S = { page: 'home', filter: 'all', sel: null, view: 'table', search: '', items: [], totals: {}, settings: null, ui: { lang: 'ar', skin: 'midnight' }, hist: [], peak: 0, sig: '', draft: '', modal: null, version: '' };
+const S = { checked: new Set(), anchor: null, pendingIds: null, page: 'home', filter: 'all', sel: null, view: 'table', search: '', items: [], totals: {}, settings: null, ui: { lang: 'ar', skin: 'midnight' }, hist: [], peak: 0, sig: '', draft: '', modal: null, version: '' };
 const t = (k) => (T[S.ui.lang] || T.ar)[k] ?? T.en[k] ?? k;
 
 function fmtB(b) {
@@ -326,6 +339,10 @@ function eta(it) {
 const pct = (it) => it.size ? Math.min(100, it.done / it.size * 100) : (it.st === 'done' ? 100 : 0);
 const cat = (it) => it.torrent ? 'tor' : (it.cat || 'file');
 const icon = (it) => svg(it.torrent ? 'mag' : (it.cat || 'file'));
+const unfinished = (it) => it.st !== 'done' && !it.seeding;   // cancel never touches finished files or seeding torrents
+function ckBox(id) { return `<span class="ck" role="checkbox" aria-checked="${S.checked.has(id)}" aria-label="${t('selectOne')}" data-ck="${id}"></span>`; }
+function ckAllBox(items) { const n = items.filter((i) => S.checked.has(i.id)).length; return `<span class="ck" role="checkbox" aria-checked="${n && n === items.length ? 'true' : n ? 'mixed' : 'false'}" aria-label="${t('selectAll')}" data-ckall="1"></span>`; }
+function checkedItems() { return S.items.filter((i) => S.checked.has(i.id)); }
 const isActive = (it) => ['running', 'probing', 'verifying'].includes(it.st);
 const isLive = (it) => isActive(it) || it.st === 'offline';
 const MEDIA = /\.(mp4|m4v|mkv|webm|mov|avi|wmv|flv|ts|m2ts|mpg|mpeg|3gp|ogv|mp3|m4a|aac|flac|wav|ogg|opus|wma)$/i;
@@ -404,7 +421,7 @@ function home() {
       <div class="in"><input class="field" id="qa" placeholder="${esc(t('pastePh'))}" value="${esc(S.draft)}" aria-label="${esc(t('pastePh'))}"><button class="btn pri" data-act="quickAdd">${svg('dl')}${t('start')}</button></div>
       <div class="drop" id="drop"><b>${t('dropHere')}</b> ${t('dropSub')}</div>
       <div class="chips"><button class="chip" aria-pressed="${!S.qaNight}" data-act="qaNow">${t('autoFolder')}</button><button class="chip" aria-pressed="${!!S.qaNight}" data-act="qaNight">${t('atNight')}</button><button class="chip" aria-pressed="false" data-act="pickTorrent">${svg('mag')}${t('pickTorrent')}</button></div></div>
-    <div class="card"><h4>${t('activeNow')}<span class="sp"></span><button class="btn ghost" data-act="pauseAll">${svg('pause')}${t('pauseAll')}</button><button class="btn ghost" data-act="resumeAll">${svg('play')}${t('resumeAll')}</button></h4>
+    <div class="card"><h4>${t('activeNow')}<span class="sp"></span><button class="btn ghost" data-act="pauseAll">${svg('pause')}${t('pauseAll')}</button><button class="btn ghost" data-act="resumeAll">${svg('play')}${t('resumeAll')}</button><button class="btn ghost warn" data-act="cancelAll" ${S.items.some(unfinished) ? '' : 'disabled'}>${svg('x')}${t('cancelAll')}</button></h4>
       ${act.length ? `<div class="active-list">${act.map((it) => `<div class="act" data-item="${it.id}"><span class="fi ${cat(it)}">${icon(it)}</span><div style="min-width:0">
         <div class="t"><b class="ltr">${esc(it.name)}</b><span class="mono" data-f="line">${esc(line(it))}</span></div>${segsHTML(it)}</div>
         <span style="display:flex;gap:4px">${it.st === 'expired' ? `<button class="btn" data-pick="${it.id}">${svg('refresh')}${t('resume')}</button>`
@@ -437,14 +454,16 @@ function downloads(title) {
   return `<div class="vh"><h3>${esc(title)}</h3><span class="sp"></span>
     <label class="search">${svg('search')}<input id="search" placeholder="${esc(t('searchPh'))}" value="${esc(S.search)}" aria-label="${esc(t('searchPh'))}"></label>
     <div class="seg-tog" role="group"><button data-view="table" aria-pressed="${S.view === 'table'}" aria-label="${t('table')}">${svg('list')}</button><button data-view="cards" aria-pressed="${S.view === 'cards'}" aria-label="${t('cardsV')}">${svg('grid')}</button></div></div>
-  <div class="tools"><button class="btn pri" data-act="addDialog">${svg('plus')}${t('add')}</button>
-    <button class="btn" data-act="resumeSel" ${sel ? '' : 'disabled'}>${svg('play')}${t('resume')}</button><button class="btn" data-act="pauseSel" ${sel ? '' : 'disabled'}>${svg('pause')}${t('pause')}</button><button class="btn" data-act="removeSel" ${sel ? '' : 'disabled'}>${svg('trash')}${t('remove')}</button>
+  <div class="tools">${S.checked.size ? `<span class="selc">${S.checked.size} ${t('selectedN')}</span>
+    <button class="btn" data-act="resumeChecked">${svg('play')}${t('resume')}</button><button class="btn" data-act="pauseChecked">${svg('pause')}${t('pause')}</button><button class="btn warn" data-act="cancelChecked" ${checkedItems().some(unfinished) ? '' : 'disabled'}>${svg('x')}${t('cancelSel')}</button><button class="btn" data-act="removeChecked">${svg('trash')}${t('remove')}</button><button class="btn ghost" data-act="clearChecked">${t('clearSel')}</button>`
+    : `<button class="btn pri" data-act="addDialog">${svg('plus')}${t('add')}</button>
+    <button class="btn" data-act="resumeSel" ${sel ? '' : 'disabled'}>${svg('play')}${t('resume')}</button><button class="btn" data-act="pauseSel" ${sel ? '' : 'disabled'}>${svg('pause')}${t('pause')}</button><button class="btn" data-act="removeSel" ${sel ? '' : 'disabled'}>${svg('trash')}${t('remove')}</button><button class="btn warn" data-act="cancelAll" ${S.items.some(unfinished) ? '' : 'disabled'}>${svg('x')}${t('cancelAll')}</button>`}
     <span class="sp"></span><div class="chips">${chips.map((c) => `<button class="chip" data-filter="${c[0]}" aria-pressed="${S.filter === c[0]}">${esc(c[1])}</button>`).join('')}</div></div>
   <div class="dl-split">
-    ${!items.length ? `<div class="card empty"><b>${t('emptyList')}</b>${t('emptyListSub')}</div>` : S.view === 'table' ? `<div class="tbl" role="listbox"><div class="th"><span></span><span>${t('name')}</span><span>${t('size')}</span><span>${t('progress')}</span><span>${t('speed')}</span><span>${t('left')}</span><span>${t('state')}</span></div>
-      ${items.map((it) => `<button class="row" role="option" data-pick="${it.id}" data-item="${it.id}" aria-selected="${it.id === S.sel}"><span class="fi ${cat(it)}">${icon(it)}</span><span class="n ltr">${esc(it.name)}</span><span class="mono c">${fmtB(it.size)}</span>
+    ${!items.length ? `<div class="card empty"><b>${t('emptyList')}</b>${t('emptyListSub')}</div>` : S.view === 'table' ? `<div class="tbl" role="listbox" aria-multiselectable="true"><div class="th">${ckAllBox(items)}<span></span><span>${t('name')}</span><span>${t('size')}</span><span>${t('progress')}</span><span>${t('speed')}</span><span>${t('left')}</span><span>${t('state')}</span></div>
+      ${items.map((it) => `<button class="row${S.checked.has(it.id) ? ' ckd' : ''}" role="option" data-pick="${it.id}" data-item="${it.id}" aria-selected="${it.id === S.sel}">${ckBox(it.id)}<span class="fi ${cat(it)}">${icon(it)}</span><span class="n ltr">${esc(it.name)}</span><span class="mono c">${fmtB(it.size)}</span>
         <span><div class="bar ${it.st}"><i data-f="bar" style="width:${pct(it)}%"></i></div></span><span class="mono" data-f="speed">${isActive(it) ? fmtS(it.speed) : '—'}</span><span class="mono c" data-f="eta">${isActive(it) ? eta(it) : '—'}</span><span>${pill(it)}</span></button>`).join('')}</div>`
-    : `<div class="cards">${items.map((it) => `<button class="card dcard" data-pick="${it.id}" data-item="${it.id}" aria-selected="${it.id === S.sel}"><div class="t"><span class="fi ${cat(it)}">${icon(it)}</span><b class="ltr">${esc(it.name)}</b>${pill(it)}</div>${segsHTML(it)}<div class="m mono" data-f="line">${esc(line(it))}</div></button>`).join('')}</div>`}
+    : `<div class="cards">${items.map((it) => `<button class="card dcard${S.checked.has(it.id) ? ' ckd' : ''}" data-pick="${it.id}" data-item="${it.id}" aria-selected="${it.id === S.sel}"><div class="t">${ckBox(it.id)}<span class="fi ${cat(it)}">${icon(it)}</span><b class="ltr">${esc(it.name)}</b>${pill(it)}</div>${segsHTML(it)}<div class="m mono" data-f="line">${esc(line(it))}</div></button>`).join('')}</div>`}
     ${sel ? `<div class="card" id="detail">${detail(sel)}</div>` : ''}
   </div>`;
 }
@@ -525,13 +544,19 @@ function sig() {
   if (S.page === 'schedule') return 'schedule|' + S.ui.lang + '|' + !!S.form + '|' + S.items.filter((i) => i.st === 'scheduled').map((i) => i.id).join(',');
   return S.page + '|' + S.filter + '|' + S.view + '|' + S.sel + '|' + S.ui.lang + '|' + S.items.map((i) => i.id + i.st + i.name + (i.size || 0) + i.seeding + i.files.length + (i.cells ? i.cells.length : 0)).join(','); }
 function render() {
+  for (const id of [...S.checked]) if (!S.items.some((i) => i.id === id)) S.checked.delete(id);
   document.documentElement.lang = S.ui.lang; document.documentElement.dir = S.ui.lang === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.dataset.skin = S.ui.skin || 'midnight';
   const focus = document.activeElement && document.activeElement.id; const caret = focus && document.activeElement.selectionStart;
   side(); status();
   if (!S.form && S.settings) S.form = { engine: JSON.parse(JSON.stringify(S.settings)), ui: JSON.parse(JSON.stringify(S.ui)) };
   const v = $('#view');
+  const listKey = [S.page, S.filter, S.view, S.search].join('|'), SCROLLERS = ['.tbl', '.cards', '#detail'];
+  const keep = S.listKey === listKey ? { view: v.scrollTop, inner: SCROLLERS.map((q) => $(q)?.scrollTop || 0), sel: S.drawnSel } : null;
+  S.listKey = listKey; S.drawnSel = S.sel;
   v.innerHTML = S.page === 'home' ? home() : S.page === 'downloads' ? downloads(t('downloads')) : S.page === 'torrents' ? downloads(t('torrents')) : S.page === 'recent' ? recent() : !S.form ? '' : S.page === 'schedule' ? schedule() : settings();
+  v.scrollTop = keep ? keep.view : 0;
+  if (keep) SCROLLERS.forEach((q, i) => { const el = $(q); if (el && !(q === '#detail' && keep.sel !== S.sel)) el.scrollTop = keep.inner[i]; });
   S.sig = sig();
   draw();
   if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
@@ -623,6 +648,18 @@ function cancelDialog(id) {
   const it = S.items.find((i) => i.id === id);
   openModal(`<h3>${t('cancelT')}</h3><p><span class="ltr">${esc(it ? it.name : '')}</span><br>${t('cancelText')}</p><div class="foot"><button class="btn" data-act="close">${t('keepIt')}</button><button class="btn pri" data-rm="${id}" data-del="1">${svg('x')}${t('cancelDl')}</button></div>`);
 }
+function cancelManyDialog(ids, all) {
+  if (!ids.length) return toast('nothingToCancel');
+  S.pendingIds = ids;
+  const names = S.items.filter((i) => ids.includes(i.id)).slice(0, 5).map((i) => `<span class="ltr">${esc(i.name)}</span>`).join('<br>');
+  const more = ids.length > 5 ? `<br>+${ids.length - 5}` : '';
+  openModal(`<h3>${all ? t('cancelAllT') : t('cancelManyT')} (${ids.length})</h3><p>${names}${more}</p><p>${t('cancelManyText')}</p><div class="foot"><button class="btn" data-act="close">${t('keepIt')}</button><button class="btn pri" data-act="doCancelMany">${svg('x')}${all ? t('cancelAll') : t('cancelSel')}</button></div>`);
+  $('#modal [data-act="close"]').focus();   // Enter must not delete by accident
+}
+function removeManyDialog(ids) {
+  S.pendingIds = ids;
+  openModal(`<h3>${t('rmTitle')} (${ids.length})</h3><p>${t('rmText')}</p><div class="foot"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn" data-act="doRemoveMany" data-del="0">${t('rmList')}</button><button class="btn pri" data-act="doRemoveMany" data-del="1">${t('rmFile')}</button></div>`);
+}
 function removeDialog(id) {
   openModal(`<h3>${t('rmTitle')}</h3><p>${t('rmText')}</p><div class="foot"><button class="btn" data-act="close">${t('cancel')}</button><button class="btn" data-rm="${id}" data-del="0">${t('rmList')}</button><button class="btn pri" data-rm="${id}" data-del="1">${t('rmFile')}</button></div>`);
 }
@@ -647,13 +684,18 @@ function collectForm() {
   if ($('#schStart') && f.engine.schedule) f.engine.schedule = { start: toMin($('#schStart').value) ?? 120, stop: toMin($('#schStop').value) };
 }
 document.addEventListener('click', (e) => {
+  const ck = e.target.closest('[data-ck]');
+  if (ck) { const id = +ck.dataset.ck; S.checked.has(id) ? S.checked.delete(id) : S.checked.add(id); S.anchor = id; return render(); }
+  if (e.target.closest('[data-ckall]')) { const ids = filtered().map((i) => i.id), all = ids.length && ids.every((id) => S.checked.has(id)); ids.forEach((id) => (all ? S.checked.delete(id) : S.checked.add(id))); return render(); }
   const b = e.target.closest('button'); if (!b) { if (e.target.id === 'modal') closeModal(); return; }
   const d = b.dataset;
   if (d.page) { S.page = d.page; S.filter = d.filter || (d.page === 'torrents' ? 'tor' : 'all'); S.search = ''; if (['settings', 'schedule'].includes(d.page)) S.form = null; return render(); }
   if (d.go) { S.page = d.go; S.filter = 'all'; return render(); }
   if (d.view) { S.view = d.view; return render(); }
   if (d.filter) { S.filter = d.filter; if (S.page === 'torrents') S.page = 'downloads'; return render(); }
-  if (d.pick) { S.sel = +d.pick; if (S.page === 'home') { S.page = 'downloads'; S.filter = 'all'; } return render(); }
+  if (d.pick && (e.ctrlKey || e.metaKey) && S.page !== 'home') { const id = +d.pick; S.checked.has(id) ? S.checked.delete(id) : S.checked.add(id); S.anchor = id; S.sel = id; return render(); }
+  if (d.pick && e.shiftKey && S.page !== 'home') { const ids = filtered().map((i) => i.id), a = ids.indexOf(S.anchor ?? S.sel), z = ids.indexOf(+d.pick); if (a >= 0 && z >= 0) ids.slice(Math.min(a, z), Math.max(a, z) + 1).forEach((id) => S.checked.add(id)); S.sel = +d.pick; return render(); }
+  if (d.pick) { S.anchor = +d.pick; S.sel = +d.pick; if (S.page === 'home') { S.page = 'downloads'; S.filter = 'all'; } return render(); }
   if (d.pause) return post({ t: 'pause', id: +d.pause });
   if (d.resume) return post({ t: 'resume', id: +d.resume });
   if (d.remove) return removeDialog(+d.remove);
@@ -699,6 +741,14 @@ document.addEventListener('click', (e) => {
     case 'pauseSel': return S.sel && post({ t: 'pause', id: S.sel });
     case 'resumeSel': return S.sel && post({ t: 'resume', id: S.sel });
     case 'removeSel': return S.sel && removeDialog(S.sel);
+    case 'cancelAll': return cancelManyDialog(S.items.filter(unfinished).map((i) => i.id), true);
+    case 'cancelChecked': return cancelManyDialog(checkedItems().filter(unfinished).map((i) => i.id), false);
+    case 'removeChecked': return S.checked.size && removeManyDialog([...S.checked]);
+    case 'pauseChecked': checkedItems().forEach((i) => post({ t: 'pause', id: i.id })); return;
+    case 'resumeChecked': checkedItems().forEach((i) => post({ t: 'resume', id: i.id })); return;
+    case 'clearChecked': S.checked.clear(); return render();
+    case 'doCancelMany': { const ids = S.pendingIds || []; ids.forEach((id) => { const it = S.items.find((i) => i.id === id); if (it && unfinished(it)) post({ t: 'remove', id, delete: true }); S.checked.delete(id); }); S.pendingIds = null; closeModal(); toast('cancelledN', ids.length); return render(); }
+    case 'doRemoveMany': { const del = d.del === '1', ids = S.pendingIds || []; ids.forEach((id) => { post({ t: 'remove', id, delete: del }); S.checked.delete(id); }); S.pendingIds = null; closeModal(); return render(); }
     case 'openDownloads': return post({ t: 'openDownloads' });
     case 'pickDir': collectForm(); return post({ t: 'pickDir' });
     case 'saveSettings': collectForm(); post({ t: 'saveSettings', engine: S.form.engine, ui: S.form.ui }); toast('saved'); return;
@@ -717,7 +767,8 @@ document.addEventListener('change', (e) => {
   if (e.target.dataset.tf != null) { const files = $$('[data-tf]').filter((x) => x.checked).map((x) => +x.dataset.tf); if (files.length) post({ t: 'select', id: S.sel, files }); else e.target.checked = true; }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape') { if ($('#modal')) closeModal(); else if (S.checked.size) { S.checked.clear(); render(); } }
+  if ((e.key === 'a' || e.key === 'A') && e.ctrlKey && !['INPUT', 'TEXTAREA'].includes(e.target.tagName) && ['downloads', 'torrents'].includes(S.page)) { e.preventDefault(); filtered().forEach((i) => S.checked.add(i.id)); render(); }
   if (e.key === 'Enter' && e.target.id === 'qa') { e.preventDefault(); $('[data-act="quickAdd"]').click(); }
   if (e.key === 'Enter' && e.ctrlKey && e.target.id === 'addText') $('[data-act="addSubmit"]').click();
   if ((e.key === 'v' || e.key === 'V') && e.ctrlKey && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) { e.preventDefault(); post({ t: 'addFromClipboard' }); }
